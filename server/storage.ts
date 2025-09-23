@@ -1,0 +1,252 @@
+import {
+  users,
+  patients,
+  reports,
+  type User,
+  type UpsertUser,
+  type Patient,
+  type InsertPatient,
+  type Report,
+  type InsertReport,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, like, and, desc, sql, count } from "drizzle-orm";
+
+export interface IStorage {
+  // User operations (mandatory for Replit Auth)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Patient operations
+  createPatient(patient: InsertPatient): Promise<Patient>;
+  getPatient(id: string): Promise<Patient | undefined>;
+  getPatientByRegistrationNo(regNo: string): Promise<Patient | undefined>;
+  updatePatient(id: string, patient: Partial<InsertPatient>): Promise<Patient>;
+  deletePatient(id: string): Promise<void>;
+  searchPatients(query: string, filters?: any, limit?: number, offset?: number): Promise<{ patients: Patient[], total: number }>;
+  
+  // Report operations
+  createReport(report: InsertReport): Promise<Report>;
+  getReports(userId?: string, limit?: number, offset?: number): Promise<{ reports: Report[], total: number }>;
+  deleteReport(id: string): Promise<void>;
+  
+  // Statistics
+  getDashboardStats(): Promise<any>;
+  getDiagnosisStats(dateRange?: { from: Date, to: Date }): Promise<any>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations (mandatory for Replit Auth)
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Patient operations
+  async createPatient(patient: InsertPatient): Promise<Patient> {
+    // Generate registration number if not provided
+    if (!patient.registrationNo) {
+      const year = new Date().getFullYear();
+      const [{ count: patientCount }] = await db
+        .select({ count: count() })
+        .from(patients)
+        .where(like(patients.registrationNo, `DMC-${year}-%`));
+      
+      patient.registrationNo = `DMC-${year}-${String(patientCount + 1).padStart(4, '0')}`;
+    }
+
+    const [newPatient] = await db
+      .insert(patients)
+      .values(patient)
+      .returning();
+    return newPatient;
+  }
+
+  async getPatient(id: string): Promise<Patient | undefined> {
+    const [patient] = await db.select().from(patients).where(eq(patients.id, id));
+    return patient;
+  }
+
+  async getPatientByRegistrationNo(regNo: string): Promise<Patient | undefined> {
+    const [patient] = await db.select().from(patients).where(eq(patients.registrationNo, regNo));
+    return patient;
+  }
+
+  async updatePatient(id: string, patientData: Partial<InsertPatient>): Promise<Patient> {
+    const [patient] = await db
+      .update(patients)
+      .set({ ...patientData, updatedAt: new Date() })
+      .where(eq(patients.id, id))
+      .returning();
+    return patient;
+  }
+
+  async deletePatient(id: string): Promise<void> {
+    await db.delete(patients).where(eq(patients.id, id));
+  }
+
+  async searchPatients(
+    query: string, 
+    filters: any = {}, 
+    limit: number = 10, 
+    offset: number = 0
+  ): Promise<{ patients: Patient[], total: number }> {
+    let whereConditions = [];
+
+    if (query) {
+      whereConditions.push(
+        sql`(${patients.name} ILIKE ${`%${query}%`} OR 
+            ${patients.registrationNo} ILIKE ${`%${query}%`} OR 
+            ${patients.phone} ILIKE ${`%${query}%`})`
+      );
+    }
+
+    if (filters.status) {
+      whereConditions.push(eq(patients.status, filters.status));
+    }
+
+    if (filters.diagnosis) {
+      whereConditions.push(like(patients.diagnosis, `%${filters.diagnosis}%`));
+    }
+
+    if (filters.dateFrom && filters.dateTo) {
+      whereConditions.push(
+        and(
+          sql`${patients.visitDate} >= ${filters.dateFrom}`,
+          sql`${patients.visitDate} <= ${filters.dateTo}`
+        )
+      );
+    }
+
+    const whereClause = whereConditions.length > 0 ? and(...whereConditions) : undefined;
+
+    const [totalResult] = await db
+      .select({ count: count() })
+      .from(patients)
+      .where(whereClause);
+
+    const patientResults = await db
+      .select()
+      .from(patients)
+      .where(whereClause)
+      .orderBy(desc(patients.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    return {
+      patients: patientResults,
+      total: totalResult.count
+    };
+  }
+
+  // Report operations
+  async createReport(report: InsertReport): Promise<Report> {
+    const [newReport] = await db
+      .insert(reports)
+      .values(report)
+      .returning();
+    return newReport;
+  }
+
+  async getReports(
+    userId?: string, 
+    limit: number = 10, 
+    offset: number = 0
+  ): Promise<{ reports: Report[], total: number }> {
+    let whereClause = undefined;
+    if (userId) {
+      whereClause = eq(reports.generatedBy, userId);
+    }
+
+    const [totalResult] = await db
+      .select({ count: count() })
+      .from(reports)
+      .where(whereClause);
+
+    const reportResults = await db
+      .select()
+      .from(reports)
+      .where(whereClause)
+      .orderBy(desc(reports.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    return {
+      reports: reportResults,
+      total: totalResult.count
+    };
+  }
+
+  async deleteReport(id: string): Promise<void> {
+    await db.delete(reports).where(eq(reports.id, id));
+  }
+
+  // Statistics
+  async getDashboardStats(): Promise<any> {
+    const [totalPatients] = await db
+      .select({ count: count() })
+      .from(patients);
+
+    const [todayAppointments] = await db
+      .select({ count: count() })
+      .from(patients)
+      .where(sql`DATE(${patients.visitDate}) = CURRENT_DATE`);
+
+    const [criticalCases] = await db
+      .select({ count: count() })
+      .from(patients)
+      .where(eq(patients.status, 'critical'));
+
+    const [totalReports] = await db
+      .select({ count: count() })
+      .from(reports);
+
+    return {
+      totalPatients: totalPatients.count,
+      todayAppointments: todayAppointments.count,
+      criticalCases: criticalCases.count,
+      reportsGenerated: totalReports.count
+    };
+  }
+
+  async getDiagnosisStats(dateRange?: { from: Date, to: Date }): Promise<any> {
+    let whereClause = undefined;
+    if (dateRange) {
+      whereClause = and(
+        sql`${patients.visitDate} >= ${dateRange.from}`,
+        sql`${patients.visitDate} <= ${dateRange.to}`
+      );
+    }
+
+    // Get most common diagnoses
+    const diagnosisStats = await db
+      .select({
+        diagnosis: patients.diagnosis,
+        count: count()
+      })
+      .from(patients)
+      .where(whereClause)
+      .groupBy(patients.diagnosis)
+      .orderBy(desc(count()))
+      .limit(10);
+
+    return diagnosisStats;
+  }
+}
+
+export const storage = new DatabaseStorage();

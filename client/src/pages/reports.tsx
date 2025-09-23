@@ -1,0 +1,424 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { generatePDF } from "@/lib/pdf-utils";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { DashboardStats, ReportsResponse, User } from "@shared/schema";
+import { 
+  BarChart3, 
+  FileText, 
+  Download, 
+  Eye, 
+  Share, 
+  Users, 
+  Heart,
+  TrendingUp,
+  Activity,
+  Calendar,
+  CheckCircle
+} from "lucide-react";
+
+export default function Reports() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [reportType, setReportType] = useState("");
+  const [dateRange, setDateRange] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [includeDemo, setIncludeDemo] = useState(false);
+  const [includeOutcomes, setIncludeOutcomes] = useState(false);
+  const [includeFinancial, setIncludeFinancial] = useState(false);
+  const [includeQuality, setIncludeQuality] = useState(false);
+
+  const { data: reportsData, isLoading: reportsLoading } = useQuery<ReportsResponse>({
+    queryKey: ['/api/reports'],
+  });
+
+  const { data: quickStats } = useQuery<DashboardStats>({
+    queryKey: ['/api/dashboard/stats'],
+  });
+
+  const generateReportMutation = useMutation({
+    mutationFn: async (reportData: any) => {
+      return apiRequest('POST', '/api/reports', reportData);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Report Generated",
+        description: "Your report has been generated successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/reports'] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to generate report",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleGenerateReport = () => {
+    if (!reportType) {
+      toast({
+        title: "Validation Error",
+        description: "Please select a report type",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const reportData = {
+      title: `${reportType.replace('_', ' ').toUpperCase()} - ${new Date().toLocaleDateString()}`,
+      type: reportType,
+      dateRange: {
+        from: fromDate || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        to: toDate || new Date().toISOString().split('T')[0]
+      },
+      filters: {
+        includeDemographics: includeDemo,
+        includeTreatmentOutcomes: includeOutcomes,
+        includeFinancialData: includeFinancial,
+        includeQualityMetrics: includeQuality
+      }
+    };
+
+    generateReportMutation.mutate(reportData);
+  };
+
+  const handleExportPDF = async () => {
+    try {
+      const reportContent = {
+        title: "Medical Report",
+        date: new Date().toLocaleDateString(),
+        content: "Report content will be generated here based on the selected filters and data."
+      };
+      
+      await generatePDF(reportContent, `medical-report-${Date.now()}.pdf`);
+      
+      toast({
+        title: "PDF Exported",
+        description: "Report has been exported as PDF",
+      });
+    } catch (error) {
+      toast({
+        title: "Export Error",
+        description: "Failed to export PDF",
+        variant: "destructive",
+      });
+    }
+  };
+
+  if ((user as User)?.role === 'user') {
+    return (
+      <div className="p-6">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-center">
+              <Activity className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-lg font-semibold mb-2">Access Restricted</h3>
+              <p className="text-muted-foreground">
+                Report generation is only available for doctors and administrators.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6" data-testid="reports-view">
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold mb-2">Reports & Analytics</h1>
+        <p className="text-muted-foreground">Generate and view clinic reports</p>
+      </div>
+
+      {/* Report Generation and Quick Stats */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        {/* Report Generation */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <BarChart3 className="mr-2 h-5 w-5" />
+              Generate Report
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">Report Type</label>
+                <Select value={reportType} onValueChange={setReportType}>
+                  <SelectTrigger data-testid="select-report-type">
+                    <SelectValue placeholder="Select Report Type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="weekly_summary">Weekly Clinic Summary</SelectItem>
+                    <SelectItem value="patient_records">Patient Records Report</SelectItem>
+                    <SelectItem value="diagnosis_stats">Diagnosis Statistics</SelectItem>
+                    <SelectItem value="treatment_outcomes">Treatment Outcomes</SelectItem>
+                    <SelectItem value="financial_summary">Financial Summary</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-2">Date Range</label>
+                <Select value={dateRange} onValueChange={setDateRange}>
+                  <SelectTrigger data-testid="select-date-range">
+                    <SelectValue placeholder="Select Range" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="today">Today</SelectItem>
+                    <SelectItem value="week">This Week</SelectItem>
+                    <SelectItem value="month">This Month</SelectItem>
+                    <SelectItem value="quarter">This Quarter</SelectItem>
+                    <SelectItem value="year">This Year</SelectItem>
+                    <SelectItem value="custom">Custom Range</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">From Date</label>
+                <Input
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  data-testid="input-from-date"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">To Date</label>
+                <Input
+                  type="date"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                  data-testid="input-to-date"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Additional Filters</label>
+              <div className="space-y-2">
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="demo" 
+                    checked={includeDemo}
+                    onCheckedChange={(checked) => setIncludeDemo(!!checked)}
+                    data-testid="checkbox-include-demographics"
+                  />
+                  <label htmlFor="demo" className="text-sm">Include demographic analysis</label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="outcomes" 
+                    checked={includeOutcomes}
+                    onCheckedChange={(checked) => setIncludeOutcomes(!!checked)}
+                    data-testid="checkbox-include-outcomes"
+                  />
+                  <label htmlFor="outcomes" className="text-sm">Include treatment outcomes</label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="financial" 
+                    checked={includeFinancial}
+                    onCheckedChange={(checked) => setIncludeFinancial(!!checked)}
+                    data-testid="checkbox-include-financial"
+                  />
+                  <label htmlFor="financial" className="text-sm">Include financial data</label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="quality" 
+                    checked={includeQuality}
+                    onCheckedChange={(checked) => setIncludeQuality(!!checked)}
+                    data-testid="checkbox-include-quality"
+                  />
+                  <label htmlFor="quality" className="text-sm">Include quality metrics</label>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex space-x-4">
+              <Button 
+                onClick={handleGenerateReport}
+                disabled={generateReportMutation.isPending}
+                data-testid="button-generate-report"
+              >
+                <BarChart3 className="mr-2 h-4 w-4" />
+                {generateReportMutation.isPending ? 'Generating...' : 'Generate Report'}
+              </Button>
+              <Button 
+                variant="secondary"
+                onClick={handleExportPDF}
+                data-testid="button-export-pdf"
+              >
+                <FileText className="mr-2 h-4 w-4" />
+                Export PDF
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Quick Statistics */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Quick Statistics</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-3 bg-secondary rounded-lg">
+              <div>
+                <p className="text-sm text-muted-foreground">Total Patients</p>
+                <p className="text-lg font-semibold" data-testid="quick-stat-patients">
+                  {quickStats?.totalPatients || 0}
+                </p>
+              </div>
+              <Users className="h-6 w-6 text-primary" />
+            </div>
+            
+            <div className="flex items-center justify-between p-3 bg-secondary rounded-lg">
+              <div>
+                <p className="text-sm text-muted-foreground">Critical Cases</p>
+                <p className="text-lg font-semibold" data-testid="quick-stat-critical">
+                  {quickStats?.criticalCases || 0}
+                </p>
+              </div>
+              <Heart className="h-6 w-6 text-red-600" />
+            </div>
+            
+            <div className="flex items-center justify-between p-3 bg-secondary rounded-lg">
+              <div>
+                <p className="text-sm text-muted-foreground">Today's Visits</p>
+                <p className="text-lg font-semibold" data-testid="quick-stat-today">
+                  {quickStats?.todayAppointments || 0}
+                </p>
+              </div>
+              <Calendar className="h-6 w-6 text-primary" />
+            </div>
+            
+            <div className="flex items-center justify-between p-3 bg-secondary rounded-lg">
+              <div>
+                <p className="text-sm text-muted-foreground">Reports Generated</p>
+                <p className="text-lg font-semibold" data-testid="quick-stat-reports">
+                  {quickStats?.reportsGenerated || 0}
+                </p>
+              </div>
+              <FileText className="h-6 w-6 text-green-600" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recent Reports */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Reports</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {reportsLoading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center space-x-4 p-4 border rounded-lg animate-pulse">
+                  <div className="bg-gray-200 p-8 rounded-lg"></div>
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                    <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                  </div>
+                  <div className="flex space-x-2">
+                    <div className="h-8 w-8 bg-gray-200 rounded"></div>
+                    <div className="h-8 w-8 bg-gray-200 rounded"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : reportsData?.reports?.length > 0 ? (
+            <div className="space-y-4">
+              {reportsData.reports.map((report: any) => (
+                <div 
+                  key={report.id} 
+                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors"
+                  data-testid={`report-card-${report.id}`}
+                >
+                  <div className="flex items-center space-x-4">
+                    <div className="bg-primary/10 text-primary p-3 rounded-lg">
+                      <FileText className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <p className="font-medium" data-testid={`report-title-${report.id}`}>
+                        {report.title}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Generated on {new Date(report.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      data-testid={`button-view-report-${report.id}`}
+                      title="View Report"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      data-testid={`button-download-report-${report.id}`}
+                      title="Download"
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      data-testid={`button-share-report-${report.id}`}
+                      title="Share"
+                    >
+                      <Share className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8 text-muted-foreground">
+              <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <p>No reports generated yet</p>
+              <Button 
+                className="mt-4" 
+                onClick={handleGenerateReport}
+                disabled={!reportType}
+                data-testid="button-generate-first-report"
+              >
+                Generate Your First Report
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
