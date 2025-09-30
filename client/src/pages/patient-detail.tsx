@@ -3,7 +3,7 @@ import { useLocation, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Printer, ArrowLeft } from "lucide-react";
+import { Printer, ArrowLeft, Eye, FileImage } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import type { patients } from "@shared/schema";
 
@@ -356,6 +356,85 @@ export default function PatientDetail() {
                   <div className="mt-4">
                     <p className="text-sm text-muted-foreground">Other Comorbidities</p>
                     <p>{patient.otherComorbidities}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Images and Documents */}
+          {(patient.patientPhoto || (patient.medicalReports && Array.isArray(patient.medicalReports) && (patient.medicalReports as any[]).length > 0)) && (
+            <Card className="no-print">
+              <CardHeader>
+                <CardTitle>Images and Documents</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Patient Photo */}
+                {patient.patientPhoto && (
+                  <div>
+                    <p className="text-sm text-muted-foreground font-semibold mb-2">Patient Photo</p>
+                    <div className="flex items-center gap-4">
+                      <img 
+                        src={patient.patientPhoto} 
+                        alt="Patient" 
+                        className="w-32 h-32 object-cover rounded-lg border"
+                        data-testid="img-patient-photo-detail"
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => patient.patientPhoto && window.open(patient.patientPhoto, '_blank', 'noopener,noreferrer')}
+                        data-testid="button-view-patient-photo"
+                      >
+                        <Eye className="h-4 w-4 mr-2" />
+                        View Full Size
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Medical Reports */}
+                {patient.medicalReports && Array.isArray(patient.medicalReports) && (patient.medicalReports as any[]).length > 0 && (
+                  <div>
+                    <p className="text-sm text-muted-foreground font-semibold mb-2">Medical Reports</p>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                      {(patient.medicalReports as any[]).map((report: any, index: number) => (
+                        <div key={index} className="relative group">
+                          <div className="border rounded-lg p-2 hover:bg-secondary/50 transition-colors">
+                            {report.fileUrl?.match(/\.(jpg|jpeg|png|gif)$/i) ? (
+                              <img 
+                                src={report.fileUrl} 
+                                alt={report.originalName || `Report ${index + 1}`} 
+                                className="w-full h-24 object-cover rounded"
+                                data-testid={`img-medical-report-detail-${index}`}
+                              />
+                            ) : (
+                              <div className="w-full h-24 flex items-center justify-center bg-secondary rounded">
+                                <FileImage className="h-8 w-8 text-muted-foreground" />
+                              </div>
+                            )}
+                            <p className="text-xs text-center mt-1 truncate" title={report.originalName}>
+                              {report.originalName || `Document ${index + 1}`}
+                            </p>
+                          </div>
+                          {report.fileUrl && (
+                            <div className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <Button
+                                type="button"
+                                variant="default"
+                                size="sm"
+                                className="h-6 w-6 p-0"
+                                onClick={() => window.open(report.fileUrl, '_blank', 'noopener,noreferrer')}
+                                data-testid={`button-view-report-detail-${index}`}
+                                title="View file"
+                              >
+                                <Eye className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </CardContent>
