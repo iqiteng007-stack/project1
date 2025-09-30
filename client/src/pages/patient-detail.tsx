@@ -521,18 +521,6 @@ export default function PatientDetail() {
             </Card>
           )}
 
-          {/* Medical History */}
-          {patient.medicalHistory && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Medical History</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="whitespace-pre-wrap">{patient.medicalHistory}</p>
-              </CardContent>
-            </Card>
-          )}
-
           {/* Treatment Plan */}
           {patient.treatmentPlan && (
             <Card>
@@ -541,30 +529,6 @@ export default function PatientDetail() {
               </CardHeader>
               <CardContent>
                 <p className="whitespace-pre-wrap">{patient.treatmentPlan}</p>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Prognosis */}
-          {patient.prognosis && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Prognosis</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="whitespace-pre-wrap">{patient.prognosis}</p>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Clinical Notes */}
-          {patient.clinicalNotes && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Clinical Notes</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="whitespace-pre-wrap">{patient.clinicalNotes}</p>
               </CardContent>
             </Card>
           )}

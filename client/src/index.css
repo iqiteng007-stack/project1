@@ -115,6 +115,11 @@
 }
 
 /* Print styles */
+@page {
+  size: A4;
+  margin: 1.5cm;
+}
+
 @media print {
   .no-print { 
     display: none !important; 
@@ -127,18 +132,55 @@
   body { 
     background: white !important; 
     color: black !important;
+    margin: 0;
+    padding: 0;
+  }
+  
+  * {
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  /* Allow cards to break across pages if needed */
+  [class*="card"] {
+    page-break-inside: auto;
+    break-inside: auto;
+    border: 1px solid #ddd !important;
+    margin-bottom: 1rem;
+  }
+  
+  /* Keep card headers with their content */
+  [class*="card"] > [class*="CardHeader"] {
+    page-break-after: avoid;
+    break-after: avoid;
   }
   
   .medical-form-section {
     border-left: 2px solid #333;
-    break-inside: avoid;
+    page-break-inside: auto;
+    break-inside: auto;
   }
   
   .page-break {
     page-break-before: always;
+    break-before: always;
   }
   
   .no-page-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  
+  /* Ensure proper spacing and readability */
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  
+  /* Keep grid items together when possible */
+  [class*="grid"] > * {
+    page-break-inside: avoid;
     break-inside: avoid;
   }
 }
