@@ -23,6 +23,10 @@ localPort = 38081
 externalPort = 3001
 
 [[ports]]
+localPort = 38871
+externalPort = 3003
+
+[[ports]]
 localPort = 39789
 externalPort = 3002
 
