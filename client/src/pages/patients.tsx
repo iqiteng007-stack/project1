@@ -33,7 +33,8 @@ export default function Patients() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [diagnosisFilter, setDiagnosisFilter] = useState("");
-  const [dateFilter, setDateFilter] = useState(initialDate);
+  const [dateFrom, setDateFrom] = useState(initialDate);
+  const [dateTo, setDateTo] = useState(initialDate);
   const [page, setPage] = useState(1);
   
   // Clear URL parameters after loading filters
@@ -48,8 +49,8 @@ export default function Patients() {
       q: searchQuery, 
       status: statusFilter,
       diagnosis: diagnosisFilter,
-      dateFrom: dateFilter,
-      dateTo: dateFilter,
+      dateFrom: dateFrom,
+      dateTo: dateTo,
       page,
       limit: 10 
     }],
@@ -101,9 +102,89 @@ export default function Patients() {
     setPage(1);
   };
 
-  const handleDateFilter = (value: string) => {
-    setDateFilter(value);
+  const handleDateFromFilter = (value: string) => {
+    setDateFrom(value);
     setPage(1);
+  };
+
+  const handleDateToFilter = (value: string) => {
+    setDateTo(value);
+    setPage(1);
+  };
+
+  const handleExportCSV = async () => {
+    try {
+      // Fetch all patients with current filters (no pagination)
+      const searchParams = new URLSearchParams();
+      if (searchQuery) searchParams.append('q', searchQuery);
+      if (statusFilter) searchParams.append('status', statusFilter);
+      if (diagnosisFilter) searchParams.append('diagnosis', diagnosisFilter);
+      if (dateFrom) searchParams.append('dateFrom', dateFrom);
+      if (dateTo) searchParams.append('dateTo', dateTo);
+      searchParams.append('limit', '10000'); // Large limit to get all records
+      
+      const url = `/api/patients?${searchParams.toString()}`;
+      const res = await fetch(url, { credentials: 'include' });
+      if (!res.ok) throw new Error('Failed to fetch patients');
+      
+      const data: PatientsResponse = await res.json();
+      
+      // Convert to CSV
+      const headers = [
+        'Registration No',
+        'Name',
+        'Age',
+        'Gender',
+        'Phone',
+        'Address',
+        'Visit Date',
+        'Diagnosis',
+        'Status',
+        'Occupation',
+        'BMI',
+        'Pulse',
+        'BP (Systolic/Diastolic)',
+        'Chief Complaints'
+      ];
+      
+      const csvRows = [headers.join(',')];
+      
+      data.patients.forEach(patient => {
+        const row = [
+          patient.registrationNo,
+          `"${patient.name}"`,
+          patient.age,
+          patient.gender,
+          patient.phone || '',
+          `"${patient.address || ''}"`,
+          patient.visitDate,
+          `"${patient.diagnosis || ''}"`,
+          patient.status,
+          patient.occupation || '',
+          patient.bmi || '',
+          patient.pulse || '',
+          `${patient.systolicBP || ''}/${patient.diastolicBP || ''}`,
+          `"${Array.isArray(patient.chiefComplaints) ? patient.chiefComplaints.join('; ') : ''}"`
+        ];
+        csvRows.push(row.join(','));
+      });
+      
+      const csvContent = csvRows.join('\n');
+      
+      // Create and download CSV file
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url2 = URL.createObjectURL(blob);
+      link.setAttribute('href', url2);
+      link.setAttribute('download', `patients_export_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error('Export failed:', error);
+      alert('Failed to export patient data. Please try again.');
+    }
   };
 
   const columns = [
@@ -189,7 +270,7 @@ export default function Patients() {
           <Button 
             variant="ghost" 
             size="sm"
-            onClick={() => navigate(`/patient-form/${row.original.id}`)}
+            onClick={() => navigate(`/patient/${row.original.id}`)}
             data-testid={`button-view-patient-${row.original.id}`}
             title="View Patient"
           >
@@ -207,7 +288,7 @@ export default function Patients() {
           <Button 
             variant="ghost" 
             size="sm"
-            onClick={() => window.print()}
+            onClick={() => navigate(`/patient/${row.original.id}`)}
             data-testid={`button-print-patient-${row.original.id}`}
             title="Print Record"
           >
@@ -240,11 +321,11 @@ export default function Patients() {
           <div className="flex space-x-2">
             <Button 
               variant="secondary"
-              onClick={() => window.print()}
+              onClick={handleExportCSV}
               data-testid="button-export-data"
             >
               <Download className="mr-2 h-4 w-4" />
-              Export
+              Export CSV
             </Button>
             <Button 
               onClick={() => navigate('/patient-form')}
@@ -266,7 +347,7 @@ export default function Patients() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div>
               <label className="block text-sm font-medium mb-2">Search Patients</label>
               <div className="relative">
@@ -315,12 +396,22 @@ export default function Patients() {
             </div>
             
             <div>
-              <label className="block text-sm font-medium mb-2">Date Range</label>
+              <label className="block text-sm font-medium mb-2">From Date</label>
               <Input
                 type="date"
-                value={dateFilter}
-                onChange={(e) => handleDateFilter(e.target.value)}
-                data-testid="input-filter-date"
+                value={dateFrom}
+                onChange={(e) => handleDateFromFilter(e.target.value)}
+                data-testid="input-filter-date-from"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">To Date</label>
+              <Input
+                type="date"
+                value={dateTo}
+                onChange={(e) => handleDateToFilter(e.target.value)}
+                data-testid="input-filter-date-to"
               />
             </div>
           </div>

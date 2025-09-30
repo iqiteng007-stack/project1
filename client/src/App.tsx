@@ -10,6 +10,7 @@ import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Patients from "@/pages/patients";
 import PatientForm from "@/pages/patient-form";
+import PatientDetail from "@/pages/patient-detail";
 import Reports from "@/pages/reports";
 import UserManagement from "@/pages/user-management";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -26,6 +27,7 @@ function Router() {
         <>
           <Route path="/" component={Dashboard} />
           <Route path="/patients" component={Patients} />
+          <Route path="/patient/:id" component={PatientDetail} />
           <Route path="/patient-form" component={PatientForm} />
           <Route path="/patient-form/:id" component={PatientForm} />
           <Route path="/reports" component={Reports} />
