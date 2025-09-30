@@ -54,7 +54,11 @@ export default function Dashboard() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <Card>
+        <Card 
+          className="cursor-pointer hover:shadow-lg transition-shadow"
+          onClick={() => navigate('/patients')}
+          data-testid="card-total-patients"
+        >
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -74,7 +78,14 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card 
+          className="cursor-pointer hover:shadow-lg transition-shadow"
+          onClick={() => {
+            const today = new Date().toISOString().split('T')[0];
+            navigate(`/patients?date=${today}`);
+          }}
+          data-testid="card-today-appointments"
+        >
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -93,7 +104,11 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card 
+          className="cursor-pointer hover:shadow-lg transition-shadow"
+          onClick={() => navigate('/patients?status=critical')}
+          data-testid="card-critical-cases"
+        >
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>

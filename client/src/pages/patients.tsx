@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,19 +24,56 @@ import {
 export default function Patients() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
+  
+  // Get URL search parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialStatus = urlParams.get('status') || '';
+  const initialDate = urlParams.get('date') || '';
+  
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [diagnosisFilter, setDiagnosisFilter] = useState("");
+  const [dateFilter, setDateFilter] = useState(initialDate);
   const [page, setPage] = useState(1);
+  
+  // Clear URL parameters after loading filters
+  useEffect(() => {
+    if (initialStatus || initialDate) {
+      window.history.replaceState({}, '', '/patients');
+    }
+  }, []);
 
   const { data: patientsData, isLoading, refetch } = useQuery<PatientsResponse>({
     queryKey: ['/api/patients', { 
       q: searchQuery, 
       status: statusFilter,
       diagnosis: diagnosisFilter,
+      dateFrom: dateFilter,
+      dateTo: dateFilter,
       page,
       limit: 10 
     }],
+    queryFn: async ({ queryKey }) => {
+      const [url, params] = queryKey as [string, Record<string, any>];
+      const searchParams = new URLSearchParams();
+      
+      // Add non-empty params to search string
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== '' && value !== null && value !== undefined) {
+          searchParams.append(key, value.toString());
+        }
+      });
+      
+      const fullUrl = searchParams.toString() 
+        ? `${url}?${searchParams.toString()}`
+        : url;
+        
+      const res = await fetch(fullUrl, { credentials: 'include' });
+      if (!res.ok) {
+        throw new Error(`${res.status}: ${res.statusText}`);
+      }
+      return res.json();
+    },
   });
 
   const getStatusColor = (status: string) => {
@@ -61,6 +98,11 @@ export default function Patients() {
 
   const handleDiagnosisFilter = (value: string) => {
     setDiagnosisFilter(value === 'all_diagnoses' ? '' : value);
+    setPage(1);
+  };
+
+  const handleDateFilter = (value: string) => {
+    setDateFilter(value);
     setPage(1);
   };
 
@@ -276,6 +318,8 @@ export default function Patients() {
               <label className="block text-sm font-medium mb-2">Date Range</label>
               <Input
                 type="date"
+                value={dateFilter}
+                onChange={(e) => handleDateFilter(e.target.value)}
                 data-testid="input-filter-date"
               />
             </div>
