@@ -55,12 +55,12 @@ export default function Patients() {
   };
 
   const handleStatusFilter = (value: string) => {
-    setStatusFilter(value);
+    setStatusFilter(value === 'all_status' ? '' : value);
     setPage(1);
   };
 
   const handleDiagnosisFilter = (value: string) => {
-    setDiagnosisFilter(value);
+    setDiagnosisFilter(value === 'all_diagnoses' ? '' : value);
     setPage(1);
   };
 
@@ -247,7 +247,7 @@ export default function Patients() {
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Status</SelectItem>
+                  <SelectItem value="all_status">All Status</SelectItem>
                   <SelectItem value="stable">Stable</SelectItem>
                   <SelectItem value="monitor">Monitor</SelectItem>
                   <SelectItem value="critical">Critical</SelectItem>
@@ -263,7 +263,7 @@ export default function Patients() {
                   <SelectValue placeholder="All Diagnoses" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Diagnoses</SelectItem>
+                  <SelectItem value="all_diagnoses">All Diagnoses</SelectItem>
                   <SelectItem value="hypertension">Hypertension</SelectItem>
                   <SelectItem value="coronary">Coronary Artery Disease</SelectItem>
                   <SelectItem value="heart failure">Heart Failure</SelectItem>
