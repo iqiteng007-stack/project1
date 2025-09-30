@@ -136,6 +136,8 @@
     padding: 0 !important;
     width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     overflow: visible !important;
   }
   
@@ -145,11 +147,28 @@
     print-color-adjust: exact !important;
   }
   
-  /* Remove fixed heights and max-heights that constrain content */
-  #root, [data-vaul-drawer-wrapper], main {
+  /* Override all layout constraints for printing */
+  #root, [data-vaul-drawer-wrapper], main, .flex, .flex-col, .flex-1 {
+    display: block !important;
     height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
+    flex: none !important;
+    position: static !important;
+  }
+  
+  /* Hide sidebar and header during print */
+  aside, header, nav {
+    display: none !important;
+  }
+  
+  /* Make sure the main content area takes full width */
+  main {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   
   /* Allow cards to flow naturally */
@@ -205,6 +224,11 @@
   /* Ensure proper spacing */
   .space-y-6 > * {
     margin-bottom: 1rem !important;
+  }
+  
+  /* Force all containers to allow natural flow */
+  div {
+    max-height: none !important;
   }
 }
 
