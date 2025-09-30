@@ -205,6 +205,19 @@ export const insertPatientSchema = createInsertSchema(patients).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  // Allow numbers to be coerced to strings for decimal fields
+  bmi: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
+  hemoglobin: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
+  hematocrit: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
+  sodium: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
+  potassium: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
+  chloride: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
+  bicarbonate: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
+  creatinine: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
+  hba1c: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
+  troponinI: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
+  procalcitonin: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
 });
 
 export const insertReportSchema = createInsertSchema(reports).omit({
