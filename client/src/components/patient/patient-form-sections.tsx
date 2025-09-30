@@ -1725,6 +1725,73 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
         </CardContent>
       </Card>
 
+      {/* Chronic Treatment */}
+      <Card className="medical-form-section">
+        <CardHeader>
+          <CardTitle className="text-primary">Chronic Treatment</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-6">
+            <div>
+              <FormLabel className="text-base">Medications</FormLabel>
+              <div className="mt-4 space-y-3">
+                {[
+                  "Anti Hypertensive Medications",
+                  "Anticoagulant",
+                  "Antiplatelet",
+                  "Immunosuppressive Agents",
+                  "Anti Diabetic Medications",
+                  "Renal Replacement Therapy",
+                  "Antibiotic Medications"
+                ].map((medication) => (
+                  <div key={medication} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`chronic-treatment-${medication.toLowerCase().replace(/\s+/g, '-')}`}
+                      checked={(form.watch("chronicTreatment") || []).includes(medication)}
+                      onCheckedChange={(checked) => {
+                        const currentTreatments = form.getValues("chronicTreatment") || [];
+                        if (checked) {
+                          form.setValue("chronicTreatment", [...currentTreatments, medication]);
+                        } else {
+                          form.setValue("chronicTreatment", currentTreatments.filter((t: string) => t !== medication));
+                        }
+                      }}
+                      disabled={isViewMode}
+                      data-testid={`checkbox-chronic-treatment-${medication.toLowerCase().replace(/\s+/g, '-')}`}
+                    />
+                    <label
+                      htmlFor={`chronic-treatment-${medication.toLowerCase().replace(/\s+/g, '-')}`}
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                    >
+                      {medication}
+                    </label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <FormField
+              control={form.control}
+              name="chronicTreatmentOther"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Others: Specify</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Specify other chronic treatment medications..." 
+                      {...field} 
+                      readOnly={isViewMode}
+                      data-testid="input-chronic-treatment-other"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Diagnosis and Treatment Plan */}
       <Card className="medical-form-section">
         <CardHeader>

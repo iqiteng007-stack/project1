@@ -152,6 +152,10 @@ export const patients = pgTable("patients", {
   exerciseToleranceTest: varchar("exercise_tolerance_test", { enum: ["positive", "negative", "equivocal", "inconclusive"] }),
   coronaryAngiography: varchar("coronary_angiography", { enum: ["normal", "svd", "dvd", "tvd"] }),
   
+  // Chronic Treatment
+  chronicTreatment: jsonb("chronic_treatment"), // Array of chronic treatment medications
+  chronicTreatmentOther: text("chronic_treatment_other"),
+  
   // Diagnosis and Treatment
   diagnosis: text("diagnosis").notNull(),
   treatmentPlan: text("treatment_plan").notNull(),

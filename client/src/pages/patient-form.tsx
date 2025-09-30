@@ -107,6 +107,10 @@ const patientFormSchema = z.object({
   exerciseToleranceTest: z.enum(["positive", "negative", "equivocal", "inconclusive"]).optional(),
   coronaryAngiography: z.enum(["normal", "svd", "dvd", "tvd"]).optional(),
   
+  // Chronic Treatment
+  chronicTreatment: z.array(z.string()).optional(),
+  chronicTreatmentOther: z.string().optional(),
+  
   // Diagnosis and Treatment
   diagnosis: z.string().min(1, "Diagnosis is required"),
   treatmentPlan: z.string().min(1, "Treatment plan is required"),
@@ -302,7 +306,7 @@ export default function PatientForm() {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-8">
-          <PatientFormSections form={form} isViewMode={id && !isEditMode} />
+          <PatientFormSections form={form} isViewMode={!!(id && !isEditMode)} />
 
           {/* Form Actions */}
           {(!id || isEditMode) && (
