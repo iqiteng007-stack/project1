@@ -2,7 +2,7 @@ import type { Express } from "express";
 import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated, toPublicUser } from "./replitAuth";
 import { insertPatientSchema, insertReportSchema } from "@shared/schema";
 import { z } from "zod";
 import multer from "multer";
@@ -17,7 +17,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       // req.user is already the full user object from deserializeUser
-      res.json(req.user);
+      res.json(toPublicUser(req.user));
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -359,13 +359,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         message: "Super admin created successfully",
-        user: {
-          id: admin.id,
-          email: admin.email,
-          firstName: admin.firstName,
-          lastName: admin.lastName,
-          role: admin.role,
-        }
+        user: toPublicUser(admin)
       });
     } catch (error) {
       console.error("Bootstrap admin error:", error);
@@ -383,7 +377,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const users = await storage.getAllUsers();
-      res.json(users);
+      res.json(users.map(toPublicUser));
     } catch (error) {
       console.error("Error fetching users:", error);
       res.status(500).json({ message: "Failed to fetch users" });
@@ -399,7 +393,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const updatedUser = await storage.approveUser(req.params.id);
-      res.json(updatedUser);
+      res.json(toPublicUser(updatedUser));
     } catch (error) {
       console.error("Error approving user:", error);
       res.status(500).json({ message: "Failed to approve user" });
@@ -416,7 +410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { isActive } = req.body;
       const updatedUser = await storage.toggleUserActive(req.params.id, isActive);
-      res.json(updatedUser);
+      res.json(toPublicUser(updatedUser));
     } catch (error) {
       console.error("Error toggling user active status:", error);
       res.status(500).json({ message: "Failed to update user status" });

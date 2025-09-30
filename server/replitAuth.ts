@@ -7,6 +7,11 @@ import bcrypt from "bcryptjs";
 import { storage } from "./storage";
 import type { User } from "@shared/schema";
 
+export function toPublicUser(user: User) {
+  const { password, ...publicUser } = user;
+  return publicUser;
+}
+
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
   const pgStore = connectPg(session);
@@ -24,6 +29,7 @@ export function getSession() {
     cookie: {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
       maxAge: sessionTtl,
     },
   });
@@ -94,11 +100,24 @@ export async function setupAuth(app: Express) {
         return res.status(401).json({ message: info?.message || "Invalid credentials" });
       }
 
-      req.login(user, (err) => {
+      // Regenerate session before login to prevent fixation attacks
+      req.session.regenerate((err) => {
         if (err) {
           return res.status(500).json({ message: "Login failed" });
         }
-        return res.json({ user });
+
+        req.login(user, (err) => {
+          if (err) {
+            return res.status(500).json({ message: "Login failed" });
+          }
+
+          req.session.save((err) => {
+            if (err) {
+              return res.status(500).json({ message: "Login failed" });
+            }
+            return res.json({ user: toPublicUser(user) });
+          });
+        });
       });
     })(req, res, next);
   });
@@ -134,12 +153,7 @@ export async function setupAuth(app: Express) {
 
       res.json({ 
         message: "Account created successfully. Please wait for administrator approval.",
-        user: {
-          id: newUser.id,
-          email: newUser.email,
-          firstName: newUser.firstName,
-          lastName: newUser.lastName,
-        }
+        user: toPublicUser(newUser)
       });
     } catch (error) {
       console.error("Signup error:", error);
@@ -152,7 +166,12 @@ export async function setupAuth(app: Express) {
       if (err) {
         return res.status(500).json({ message: "Logout failed" });
       }
-      res.json({ message: "Logged out successfully" });
+      req.session.destroy((err) => {
+        if (err) {
+          return res.status(500).json({ message: "Logout failed" });
+        }
+        res.json({ message: "Logged out successfully" });
+      });
     });
   });
 }
