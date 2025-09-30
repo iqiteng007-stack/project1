@@ -201,23 +201,23 @@ export const insertUserSchema = createInsertSchema(users).omit({
   updatedAt: true,
 });
 
-export const insertPatientSchema = createInsertSchema(patients).omit({
+export const insertPatientSchema = createInsertSchema(patients, {
+  // Coerce numbers to strings for decimal fields
+  bmi: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  hemoglobin: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  hematocrit: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  sodium: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  potassium: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  chloride: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  bicarbonate: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  creatinine: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  hba1c: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  troponinI: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  procalcitonin: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+}).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
-}).extend({
-  // Allow numbers to be coerced to strings for decimal fields
-  bmi: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
-  hemoglobin: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
-  hematocrit: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
-  sodium: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
-  potassium: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
-  chloride: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
-  bicarbonate: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
-  creatinine: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
-  hba1c: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
-  troponinI: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
-  procalcitonin: z.union([z.string(), z.number()]).optional().transform(val => val?.toString()),
 });
 
 export const insertReportSchema = createInsertSchema(reports).omit({
