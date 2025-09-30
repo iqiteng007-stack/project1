@@ -153,17 +153,15 @@ export default function Patients() {
           >
             <Eye className="h-4 w-4" />
           </Button>
-          {((user as User)?.role === 'doctor' || (user as User)?.role === 'super_admin') && (
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={() => navigate(`/patient-form/${row.original.id}?edit=true`)}
-              data-testid={`button-edit-patient-${row.original.id}`}
-              title="Edit Patient"
-            >
-              <Edit className="h-4 w-4" />
-            </Button>
-          )}
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => navigate(`/patient-form/${row.original.id}?edit=true`)}
+            data-testid={`button-edit-patient-${row.original.id}`}
+            title="Edit Patient"
+          >
+            <Edit className="h-4 w-4" />
+          </Button>
           <Button 
             variant="ghost" 
             size="sm"
@@ -200,6 +198,7 @@ export default function Patients() {
           <div className="flex space-x-2">
             <Button 
               variant="secondary"
+              onClick={() => window.print()}
               data-testid="button-export-data"
             >
               <Download className="mr-2 h-4 w-4" />

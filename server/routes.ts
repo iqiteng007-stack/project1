@@ -132,7 +132,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.id;
       const user = req.user;
       
-      if (!user || (user.role === 'user')) {
+      // All authenticated users (Executive, Doctor, Super Admin) can edit patients
+      if (!user) {
         return res.status(403).json({ message: "Insufficient permissions" });
       }
 
