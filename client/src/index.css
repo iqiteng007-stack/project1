@@ -117,7 +117,7 @@
 /* Print styles */
 @page {
   size: A4;
-  margin: 1.5cm;
+  margin: 1cm;
 }
 
 @media print {
@@ -129,11 +129,14 @@
     display: block !important; 
   }
   
-  body { 
+  html, body { 
     background: white !important; 
     color: black !important;
-    margin: 0;
-    padding: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
   }
   
   * {
@@ -142,18 +145,32 @@
     print-color-adjust: exact !important;
   }
   
-  /* Allow cards to break across pages if needed */
-  [class*="card"] {
-    page-break-inside: auto;
-    break-inside: auto;
-    border: 1px solid #ddd !important;
-    margin-bottom: 1rem;
+  /* Remove fixed heights and max-heights that constrain content */
+  #root, [data-vaul-drawer-wrapper], main {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
   
-  /* Keep card headers with their content */
+  /* Allow cards to flow naturally */
+  [class*="card"] {
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+    border: 1px solid #ddd !important;
+    margin-bottom: 0.5rem !important;
+    box-shadow: none !important;
+  }
+  
+  /* Keep card headers with their content when possible */
   [class*="card"] > [class*="CardHeader"] {
-    page-break-after: avoid;
-    break-after: avoid;
+    page-break-after: avoid !important;
+    break-after: avoid-page !important;
+  }
+  
+  /* Allow card content to break if needed */
+  [class*="CardContent"] {
+    page-break-inside: auto !important;
+    break-inside: auto !important;
   }
   
   .medical-form-section {
@@ -164,24 +181,30 @@
   
   .page-break {
     page-break-before: always;
-    break-before: always;
+    break-before: page;
   }
   
-  .no-page-break {
-    page-break-inside: avoid;
-    break-inside: avoid;
+  /* Orphan and widow control */
+  p, li {
+    orphans: 3;
+    widows: 3;
   }
   
-  /* Ensure proper spacing and readability */
+  /* Keep titles with their content when reasonable */
   h1, h2, h3, h4, h5, h6 {
     page-break-after: avoid;
-    break-after: avoid;
+    break-after: avoid-page;
   }
   
-  /* Keep grid items together when possible */
+  /* Grid items can break if needed */
   [class*="grid"] > * {
-    page-break-inside: avoid;
-    break-inside: avoid;
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+  
+  /* Ensure proper spacing */
+  .space-y-6 > * {
+    margin-bottom: 1rem !important;
   }
 }
 

@@ -52,23 +52,7 @@ export default function PatientDetail() {
 
   return (
     <>
-      {/* Print styles */}
-      <style>{`
-        @media print {
-          .no-print {
-            display: none !important;
-          }
-          body {
-            print-color-adjust: exact;
-            -webkit-print-color-adjust: exact;
-          }
-          .print-page {
-            page-break-after: always;
-          }
-        }
-      `}</style>
-
-      <div className="p-6">
+      <div className="p-6 print:p-0">
         {/* Action Buttons - Hidden when printing */}
         <div className="no-print flex items-center justify-between mb-6">
           <Button
