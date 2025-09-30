@@ -16,9 +16,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      // req.user is already the full user object from deserializeUser
+      res.json(req.user);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -28,8 +27,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Patient routes
   app.post('/api/patients', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       
       if (!user) {
         return res.status(401).json({ message: "User not found" });
@@ -54,8 +53,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/patients', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       
       if (!user) {
         return res.status(401).json({ message: "User not found" });
@@ -111,8 +110,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put('/api/patients/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       
       if (!user || (user.role === 'user')) {
         return res.status(403).json({ message: "Insufficient permissions" });
@@ -136,8 +135,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/patients/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       
       if (!user || user.role === 'user') {
         return res.status(403).json({ message: "Insufficient permissions" });
@@ -181,8 +180,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Report routes
   app.post('/api/reports', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       
       if (!user || user.role === 'user') {
         return res.status(403).json({ message: "Insufficient permissions" });
@@ -206,8 +205,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/reports', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userId = req.user.id;
+      const user = req.user;
       
       if (!user) {
         return res.status(401).json({ message: "User not found" });
@@ -328,6 +327,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error uploading files:", error);
       res.status(500).json({ message: "Failed to upload files" });
+    }
+  });
+
+  // Bootstrap route to create first super admin (only works if no users exist)
+  app.post('/api/bootstrap-admin', async (req, res) => {
+    try {
+      const { email, password, firstName, lastName } = req.body;
+
+      const existingUsers = await storage.getAllUsers();
+      if (existingUsers.length > 0) {
+        return res.status(403).json({ message: "Admin already exists. This endpoint is disabled." });
+      }
+
+      if (!email || !password || !firstName || !lastName) {
+        return res.status(400).json({ message: "All fields are required" });
+      }
+
+      const bcrypt = await import("bcryptjs");
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      const admin = await storage.createUser({
+        email,
+        password: hashedPassword,
+        firstName,
+        lastName,
+        role: 'super_admin',
+        isActive: true,
+        isApproved: true,
+      });
+
+      res.json({
+        message: "Super admin created successfully",
+        user: {
+          id: admin.id,
+          email: admin.email,
+          firstName: admin.firstName,
+          lastName: admin.lastName,
+          role: admin.role,
+        }
+      });
+    } catch (error) {
+      console.error("Bootstrap admin error:", error);
+      res.status(500).json({ message: "Failed to create admin" });
+    }
+  });
+
+  // User management routes (admin only)
+  app.get('/api/users', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = req.user;
+      
+      if (!user || user.role !== 'super_admin') {
+        return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.patch('/api/users/:id/approve', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = req.user;
+      
+      if (!user || user.role !== 'super_admin') {
+        return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      const updatedUser = await storage.approveUser(req.params.id);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error approving user:", error);
+      res.status(500).json({ message: "Failed to approve user" });
+    }
+  });
+
+  app.patch('/api/users/:id/toggle-active', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = req.user;
+      
+      if (!user || user.role !== 'super_admin') {
+        return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      const { isActive } = req.body;
+      const updatedUser = await storage.toggleUserActive(req.params.id, isActive);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error toggling user active status:", error);
+      res.status(500).json({ message: "Failed to update user status" });
     }
   });
 
