@@ -41,6 +41,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const patient = await storage.createPatient(validatedData);
+      
+      // Log activity
+      await storage.createActivityLog({
+        patientId: patient.id,
+        userId: user.id,
+        action: 'created',
+        userName: `${user.firstName} ${user.lastName}`
+      });
+      
       res.json(patient);
     } catch (error) {
       console.error("Error creating patient:", error);
@@ -97,10 +106,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/patients/:id', isAuthenticated, async (req: any, res) => {
     try {
+      const user = req.user;
       const patient = await storage.getPatient(req.params.id);
       if (!patient) {
         return res.status(404).json({ message: "Patient not found" });
       }
+      
+      // Log activity
+      await storage.createActivityLog({
+        patientId: patient.id,
+        userId: user.id,
+        action: 'viewed',
+        userName: `${user.firstName} ${user.lastName}`
+      });
+      
       res.json(patient);
     } catch (error) {
       console.error("Error fetching patient:", error);
@@ -123,6 +142,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const patient = await storage.updatePatient(req.params.id, validatedData);
+      
+      // Log activity
+      await storage.createActivityLog({
+        patientId: patient.id,
+        userId: user.id,
+        action: 'updated',
+        userName: `${user.firstName} ${user.lastName}`
+      });
+      
       res.json(patient);
     } catch (error) {
       console.error("Error updating patient:", error);
@@ -147,6 +175,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting patient:", error);
       res.status(500).json({ message: "Failed to delete patient" });
+    }
+  });
+
+  app.get('/api/patients/:id/activity-logs', isAuthenticated, async (req: any, res) => {
+    try {
+      const logs = await storage.getPatientActivityLogs(req.params.id);
+      res.json(logs);
+    } catch (error) {
+      console.error("Error fetching activity logs:", error);
+      res.status(500).json({ message: "Failed to fetch activity logs" });
     }
   });
 

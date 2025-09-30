@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
+import { useAutoLogout } from "@/hooks/useAutoLogout";
 import NotFound from "@/pages/not-found";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
@@ -38,6 +39,9 @@ function Router() {
 
 function AuthenticatedLayout() {
   const { isAuthenticated, isLoading } = useAuth();
+  
+  // Enable auto-logout for authenticated users
+  useAutoLogout(isAuthenticated);
 
   if (isLoading || !isAuthenticated) {
     return <Router />;

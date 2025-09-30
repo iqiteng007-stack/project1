@@ -2,12 +2,15 @@ import {
   users,
   patients,
   reports,
+  activityLogs,
   type User,
   type UpsertUser,
   type Patient,
   type InsertPatient,
   type Report,
   type InsertReport,
+  type ActivityLog,
+  type InsertActivityLog,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, like, and, desc, sql, count } from "drizzle-orm";
@@ -34,6 +37,10 @@ export interface IStorage {
   createReport(report: InsertReport): Promise<Report>;
   getReports(userId?: string, limit?: number, offset?: number): Promise<{ reports: Report[], total: number }>;
   deleteReport(id: string): Promise<void>;
+  
+  // Activity log operations
+  createActivityLog(log: InsertActivityLog): Promise<ActivityLog>;
+  getPatientActivityLogs(patientId: string): Promise<ActivityLog[]>;
   
   // Statistics
   getDashboardStats(): Promise<any>;
@@ -286,6 +293,23 @@ export class DatabaseStorage implements IStorage {
       .limit(10);
 
     return diagnosisStats;
+  }
+
+  // Activity log operations
+  async createActivityLog(log: InsertActivityLog): Promise<ActivityLog> {
+    const [activityLog] = await db
+      .insert(activityLogs)
+      .values(log)
+      .returning();
+    return activityLog;
+  }
+
+  async getPatientActivityLogs(patientId: string): Promise<ActivityLog[]> {
+    return await db
+      .select()
+      .from(activityLogs)
+      .where(eq(activityLogs.patientId, patientId))
+      .orderBy(desc(activityLogs.createdAt));
   }
 }
 
