@@ -19,7 +19,7 @@ Preferred communication style: Simple, everyday language.
 ## Backend Architecture
 - **Runtime**: Node.js with Express framework
 - **Language**: TypeScript with ES modules
-- **Authentication**: Replit Auth with OpenID Connect (OIDC)
+- **Authentication**: Custom passport-local authentication with email/password
 - **Session Management**: Express sessions with PostgreSQL storage
 - **API Design**: RESTful endpoints with role-based access control
 
@@ -30,10 +30,16 @@ Preferred communication style: Simple, everyday language.
 - **Schema**: Shared TypeScript schema definitions with Zod validation
 
 ## Authentication & Authorization
-- **Provider**: Replit Auth integration with OIDC
+- **Provider**: Custom passport-local strategy with bcrypt password hashing
 - **Session Storage**: PostgreSQL-backed sessions using connect-pg-simple
 - **Role System**: Three-tier access control (super_admin, doctor, user)
-- **Security**: HTTP-only cookies with secure flag for production
+- **Security Features**:
+  - HTTP-only cookies with secure flag for production
+  - Session fixation protection via session regeneration on login
+  - Password sanitization (toPublicUser helper prevents password leaks)
+  - CSRF protection via sameSite cookie policy
+  - Server-side role authorization checks on admin endpoints
+- **Approval Workflow**: New users default to isApproved=false and require administrator approval before login access
 
 ## Key Data Models
 - **Users**: Role-based user management with profile information
@@ -61,8 +67,8 @@ Preferred communication style: Simple, everyday language.
 - **lucide-react**: Icon library
 
 ## Authentication & Security
-- **openid-client**: OpenID Connect client implementation
-- **passport**: Authentication middleware
+- **passport**: Authentication middleware with passport-local strategy
+- **bcryptjs**: Password hashing and verification
 - **express-session**: Session management
 - **connect-pg-simple**: PostgreSQL session store
 
