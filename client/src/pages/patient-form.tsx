@@ -15,6 +15,16 @@ import { Save, Printer, RotateCcw, Check, ArrowLeft } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Patient, User, medicalReportFileSchema } from "@shared/schema";
 
+// Helper for optional numeric fields - converts empty/null/undefined to undefined, validates numbers
+const optionalNumber = () => z.preprocess(
+  (val) => {
+    if (val === '' || val === null || val === undefined) return undefined;
+    const num = Number(val);
+    return Number.isNaN(num) ? val : num; // Return original if NaN so validation can catch it
+  },
+  z.number().optional()
+);
+
 const patientFormSchema = z.object({
   registrationNo: z.string().optional(),
   visitDate: z.string().min(1, "Visit date is required"),
@@ -22,7 +32,14 @@ const patientFormSchema = z.object({
   
   // Basic Information
   name: z.string().min(1, "Name is required"),
-  age: z.number().min(0).max(120, "Age must be between 0 and 120"),
+  age: z.preprocess(
+    (val) => {
+      if (val === '' || val === null || val === undefined) return undefined;
+      const num = Number(val);
+      return Number.isNaN(num) ? val : num;
+    },
+    z.number().min(0).max(120, "Age must be between 0 and 120")
+  ),
   gender: z.enum(["M", "F", "O"], { required_error: "Gender is required" }),
   address: z.string().optional(),
   phone: z.string().optional(),
@@ -57,13 +74,13 @@ const patientFormSchema = z.object({
   otherComorbidities: z.string().optional(),
   
   // Clinical Examination
-  pulse: z.number().optional(),
+  pulse: optionalNumber(),
   pulseRhythm: z.enum(["regular", "irregular"]).optional(),
-  systolicBP: z.number().optional(),
-  diastolicBP: z.number().optional(),
-  bmi: z.number().optional(),
-  spo2WithO2: z.number().optional(),
-  spo2WithoutO2: z.number().optional(),
+  systolicBP: optionalNumber(),
+  diastolicBP: optionalNumber(),
+  bmi: optionalNumber(),
+  spo2WithO2: optionalNumber(),
+  spo2WithoutO2: optionalNumber(),
   anemia: z.boolean().optional(),
   cyanosis: z.boolean().optional(),
   clubbing: z.boolean().optional(),
@@ -72,35 +89,35 @@ const patientFormSchema = z.object({
   precordiumFindings: z.string().optional(),
   
   // Investigations
-  hemoglobin: z.number().optional(),
-  hematocrit: z.number().optional(),
-  mcv: z.number().optional(),
-  totalCount: z.number().optional(),
-  plateletCount: z.number().optional(),
+  hemoglobin: optionalNumber(),
+  hematocrit: optionalNumber(),
+  mcv: optionalNumber(),
+  totalCount: optionalNumber(),
+  plateletCount: optionalNumber(),
   ecgFindings: z.string().optional(),
-  ivsd: z.number().optional(),
-  leftAtrium: z.number().optional(),
-  lvidd: z.number().optional(),
-  lvef: z.number().optional(),
+  ivsd: optionalNumber(),
+  leftAtrium: optionalNumber(),
+  lvidd: optionalNumber(),
+  lvef: optionalNumber(),
   valveStatus: z.string().optional(),
   shunts: z.string().optional(),
   echoOthers: z.string().optional(),
   
   // Laboratory
-  sodium: z.number().optional(),
-  potassium: z.number().optional(),
-  chloride: z.number().optional(),
-  bicarbonate: z.number().optional(),
-  triglycerides: z.number().optional(),
-  totalCholesterol: z.number().optional(),
-  hdl: z.number().optional(),
-  ldl: z.number().optional(),
-  creatinine: z.number().optional(),
-  hba1c: z.number().optional(),
-  glucose: z.number().optional(),
-  ntProBNP: z.number().optional(),
-  troponinI: z.number().optional(),
-  procalcitonin: z.number().optional(),
+  sodium: optionalNumber(),
+  potassium: optionalNumber(),
+  chloride: optionalNumber(),
+  bicarbonate: optionalNumber(),
+  triglycerides: optionalNumber(),
+  totalCholesterol: optionalNumber(),
+  hdl: optionalNumber(),
+  ldl: optionalNumber(),
+  creatinine: optionalNumber(),
+  hba1c: optionalNumber(),
+  glucose: optionalNumber(),
+  ntProBNP: optionalNumber(),
+  troponinI: optionalNumber(),
+  procalcitonin: optionalNumber(),
   
   // Additional Tests
   chestXray: z.string().optional(),
