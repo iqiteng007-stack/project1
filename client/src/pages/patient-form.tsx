@@ -13,7 +13,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { PatientFormSections } from "@/components/patient/patient-form-sections";
 import { Save, Printer, RotateCcw, Check, ArrowLeft } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { Patient, User } from "@shared/schema";
+import { Patient, User, medicalReportFileSchema } from "@shared/schema";
 
 const patientFormSchema = z.object({
   registrationNo: z.string().optional(),
@@ -111,6 +111,10 @@ const patientFormSchema = z.object({
   diagnosis: z.string().min(1, "Diagnosis is required"),
   treatmentPlan: z.string().min(1, "Treatment plan is required"),
   
+  // Images and Documents
+  patientPhoto: z.string().optional(),
+  medicalReports: z.array(medicalReportFileSchema).optional(),
+  
   // Status
   status: z.enum(["stable", "monitor", "critical", "discharged"]).optional(),
 });
@@ -131,6 +135,7 @@ export default function PatientForm() {
       visitDay: ["Sunday", "Monday", "Tuesday", "Wednesday"][new Date().getDay()] as "Sunday" | "Monday" | "Tuesday" | "Wednesday",
       chiefComplaints: [],
       comorbidities: [],
+      medicalReports: [],
       status: "stable"
     }
   });
@@ -181,12 +186,16 @@ export default function PatientForm() {
   // Load patient data into form when editing
   useEffect(() => {
     if (patient && id) {
-      const formData = {
-        ...patient,
-        visitDate: patient.visitDate ? new Date(patient.visitDate).toISOString().split('T')[0] : '',
-        chiefComplaints: patient.chiefComplaints || [],
-        comorbidities: patient.comorbidities || [],
-      };
+      const formData = Object.entries(patient).reduce((acc, [key, value]) => {
+        acc[key] = value === null ? undefined : value;
+        return acc;
+      }, {} as any);
+      
+      formData.visitDate = patient.visitDate ? new Date(patient.visitDate).toISOString().split('T')[0] : '';
+      formData.chiefComplaints = patient.chiefComplaints || [];
+      formData.comorbidities = patient.comorbidities || [];
+      formData.medicalReports = patient.medicalReports || [];
+      
       form.reset(formData);
       setIsEditMode(true);
     }

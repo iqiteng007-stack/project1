@@ -8,8 +8,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { X, Plus } from "lucide-react";
+import { X, Plus, Upload, FileImage, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface PatientFormSectionsProps {
   form: UseFormReturn<any>;
@@ -20,11 +22,16 @@ const chiefComplaintOptions = ["Chest Pain", "Dyspnoea", "Palpitations", "Syncop
 const comorbidityOptions = ["CKD", "COPD", "Stroke", "PVD", "Thyroid disorder", "Rheumatologic Diseases"];
 
 export function PatientFormSections({ form, isViewMode = false }: PatientFormSectionsProps) {
+  const { toast } = useToast();
   const [customComplaint, setCustomComplaint] = useState("");
   const [customComorbidity, setCustomComorbidity] = useState("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingReports, setUploadingReports] = useState(false);
 
   const watchedComplaints = form.watch("chiefComplaints") || [];
   const watchedComorbidities = form.watch("comorbidities") || [];
+  const watchedPatientPhoto = form.watch("patientPhoto");
+  const watchedMedicalReports = form.watch("medicalReports") || [];
 
   const addCustomComplaint = () => {
     if (customComplaint.trim()) {
@@ -68,6 +75,95 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
     } else {
       form.setValue("comorbidities", currentComorbidities.filter((c: string) => c !== comorbidity));
     }
+  };
+
+  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.match(/^image\/(jpeg|jpg|png|gif)$/)) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload an image file (JPEG, PNG, or GIF)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+
+      if (!response.ok) throw new Error("Upload failed");
+
+      const data = await response.json();
+      form.setValue("patientPhoto", data.fileUrl);
+      toast({
+        title: "Photo uploaded",
+        description: "Patient photo has been uploaded successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload patient photo",
+        variant: "destructive",
+      });
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleReportsUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    setUploadingReports(true);
+    try {
+      const formData = new FormData();
+      Array.from(files).forEach((file) => {
+        formData.append("files", file);
+      });
+
+      const response = await fetch("/api/upload-multiple", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+
+      if (!response.ok) throw new Error("Upload failed");
+
+      const data = await response.json();
+      const currentReports = form.getValues("medicalReports") || [];
+      form.setValue("medicalReports", [...currentReports, ...data.files]);
+      toast({
+        title: "Reports uploaded",
+        description: `${data.files.length} file(s) uploaded successfully`,
+      });
+    } catch (error) {
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload medical reports",
+        variant: "destructive",
+      });
+    } finally {
+      setUploadingReports(false);
+    }
+  };
+
+  const removePhoto = () => {
+    form.setValue("patientPhoto", "");
+  };
+
+  const removeReport = (index: number) => {
+    const currentReports = form.getValues("medicalReports") || [];
+    form.setValue("medicalReports", currentReports.filter((_: any, i: number) => i !== index));
   };
 
   return (
@@ -598,8 +694,8 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                 {/* Display custom complaints */}
                 <div className="flex flex-wrap gap-2 mt-2">
                   {watchedComplaints
-                    .filter(complaint => !chiefComplaintOptions.includes(complaint))
-                    .map((complaint) => (
+                    .filter((complaint: string) => !chiefComplaintOptions.includes(complaint))
+                    .map((complaint: string) => (
                       <Badge key={complaint} variant="secondary" className="flex items-center gap-1">
                         {complaint}
                         {!isViewMode && (
@@ -801,8 +897,8 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                 {/* Display custom comorbidities */}
                 <div className="flex flex-wrap gap-2 mt-2">
                   {watchedComorbidities
-                    .filter(comorbidity => !comorbidityOptions.includes(comorbidity))
-                    .map((comorbidity) => (
+                    .filter((comorbidity: string) => !comorbidityOptions.includes(comorbidity))
+                    .map((comorbidity: string) => (
                       <Badge key={comorbidity} variant="secondary" className="flex items-center gap-1">
                         {comorbidity}
                         {!isViewMode && (
@@ -1699,6 +1795,120 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                 </FormItem>
               )}
             />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Images and Documents Upload */}
+      <Card className="medical-form-section">
+        <CardHeader>
+          <CardTitle className="text-primary">Images & Documents</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-6">
+            {/* Patient Photo Upload */}
+            <div>
+              <FormLabel>Patient Photo</FormLabel>
+              <div className="mt-2">
+                {watchedPatientPhoto ? (
+                  <div className="relative inline-block">
+                    <img 
+                      src={watchedPatientPhoto} 
+                      alt="Patient" 
+                      className="w-32 h-32 object-cover rounded-lg border"
+                      data-testid="img-patient-photo"
+                    />
+                    {!isViewMode && (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        className="absolute -top-2 -right-2"
+                        onClick={removePhoto}
+                        data-testid="button-remove-photo"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                ) : !isViewMode ? (
+                  <div className="flex items-center gap-4">
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoUpload}
+                      disabled={uploadingPhoto}
+                      className="max-w-md"
+                      data-testid="input-patient-photo"
+                    />
+                    {uploadingPhoto && <span className="text-sm text-muted-foreground">Uploading...</span>}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No photo uploaded</p>
+                )}
+              </div>
+            </div>
+
+            {/* Medical Reports Upload */}
+            <div>
+              <FormLabel>Medical Reports / Documents</FormLabel>
+              <div className="mt-2 space-y-4">
+                {!isViewMode && (
+                  <div className="flex items-center gap-4">
+                    <Input
+                      type="file"
+                      accept="image/*,.pdf,.doc,.docx"
+                      multiple
+                      onChange={handleReportsUpload}
+                      disabled={uploadingReports}
+                      className="max-w-md"
+                      data-testid="input-medical-reports"
+                    />
+                    {uploadingReports && <span className="text-sm text-muted-foreground">Uploading...</span>}
+                  </div>
+                )}
+                
+                {watchedMedicalReports.length > 0 ? (
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {watchedMedicalReports.map((report: any, index: number) => (
+                      <div key={index} className="relative group">
+                        <div className="border rounded-lg p-2 hover:bg-secondary/50 transition-colors">
+                          {report.fileUrl?.match(/\.(jpg|jpeg|png|gif)$/i) ? (
+                            <img 
+                              src={report.fileUrl} 
+                              alt={report.originalName || `Report ${index + 1}`} 
+                              className="w-full h-24 object-cover rounded"
+                              data-testid={`img-medical-report-${index}`}
+                            />
+                          ) : (
+                            <div className="w-full h-24 flex items-center justify-center bg-secondary rounded">
+                              <FileImage className="h-8 w-8 text-muted-foreground" />
+                            </div>
+                          )}
+                          <p className="text-xs text-center mt-1 truncate" title={report.originalName}>
+                            {report.originalName || `Document ${index + 1}`}
+                          </p>
+                        </div>
+                        {!isViewMode && (
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => removeReport(index)}
+                            data-testid={`button-remove-report-${index}`}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No documents uploaded</p>
+                )}
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>

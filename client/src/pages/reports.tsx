@@ -353,7 +353,7 @@ export default function Reports() {
                 </div>
               ))}
             </div>
-          ) : reportsData?.reports?.length > 0 ? (
+          ) : reportsData?.reports && reportsData.reports.length > 0 ? (
             <div className="space-y-4">
               {reportsData.reports.map((report: any) => (
                 <div 

@@ -14,6 +14,16 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Medical report file schema
+export const medicalReportFileSchema = z.object({
+  fileUrl: z.string(),
+  filename: z.string(),
+  originalName: z.string(),
+  size: z.number(),
+});
+
+export type MedicalReportFile = z.infer<typeof medicalReportFileSchema>;
+
 // Session storage table for Replit Auth
 export const sessions = pgTable(
   "sessions",
@@ -143,6 +153,10 @@ export const patients = pgTable("patients", {
   // Diagnosis and Treatment
   diagnosis: text("diagnosis").notNull(),
   treatmentPlan: text("treatment_plan").notNull(),
+  
+  // Images and Documents
+  patientPhoto: text("patient_photo"),
+  medicalReports: jsonb("medical_reports"),
   
   // Status and Metadata
   status: varchar("status", { enum: ["stable", "monitor", "critical", "discharged"] }).default("stable"),
