@@ -128,6 +128,18 @@ export default function PatientDetail() {
                   <p className="text-sm text-muted-foreground">Visit Date</p>
                   <p className="font-medium">{patient.visitDate}</p>
                 </div>
+                {patient.visitDay && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">Visit Day</p>
+                    <p className="font-medium">{patient.visitDay}</p>
+                  </div>
+                )}
+                {patient.referredFrom && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">Referred From</p>
+                    <p className="font-medium">{patient.referredFrom}</p>
+                  </div>
+                )}
                 <div className="col-span-2">
                   <p className="text-sm text-muted-foreground">Address</p>
                   <p className="font-medium">{patient.address || 'N/A'}</p>
@@ -146,39 +158,61 @@ export default function PatientDetail() {
               <CardTitle>Clinical Examination</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Pulse</p>
-                  <p className="font-medium">{patient.pulse || 'N/A'} bpm</p>
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Pulse</p>
+                    <p className="font-medium">{patient.pulse || 'N/A'} bpm</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Pulse Rhythm</p>
+                    <p className="font-medium">{patient.pulseRhythm || 'N/A'}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Blood Pressure</p>
+                    <p className="font-medium">{patient.systolicBP || 'N/A'}/{patient.diastolicBP || 'N/A'} mmHg</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">BMI</p>
+                    <p className="font-medium">{patient.bmi || 'N/A'}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">SpO2 (with O2)</p>
+                    <p className="font-medium">{patient.spo2WithO2 || 'N/A'}%</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">SpO2 (without O2)</p>
+                    <p className="font-medium">{patient.spo2WithoutO2 || 'N/A'}%</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Anemia</p>
+                    <p className="font-medium">{patient.anemia ? 'Present' : 'Absent'}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Cyanosis</p>
+                    <p className="font-medium">{patient.cyanosis ? 'Present' : 'Absent'}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Clubbing</p>
+                    <p className="font-medium">{patient.clubbing ? 'Present' : 'Absent'}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Edema</p>
+                    <p className="font-medium">{patient.edema ? 'Present' : 'Absent'}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Pulse Rhythm</p>
-                  <p className="font-medium">{patient.pulseRhythm || 'N/A'}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Blood Pressure</p>
-                  <p className="font-medium">{patient.systolicBP || 'N/A'}/{patient.diastolicBP || 'N/A'} mmHg</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">BMI</p>
-                  <p className="font-medium">{patient.bmi || 'N/A'}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">SpO2 (with O2)</p>
-                  <p className="font-medium">{patient.spo2WithO2 || 'N/A'}%</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">SpO2 (without O2)</p>
-                  <p className="font-medium">{patient.spo2WithoutO2 || 'N/A'}%</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Edema</p>
-                  <p className="font-medium">{patient.edema ? 'Present' : 'Absent'}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Cyanosis</p>
-                  <p className="font-medium">{patient.cyanosis ? 'Present' : 'Absent'}</p>
-                </div>
+                {patient.lungBaseFindings && (
+                  <div>
+                    <p className="text-sm text-muted-foreground font-semibold">Lung Base Findings</p>
+                    <p>{patient.lungBaseFindings}</p>
+                  </div>
+                )}
+                {patient.precordiumFindings && (
+                  <div>
+                    <p className="text-sm text-muted-foreground font-semibold">Precordium Findings</p>
+                    <p>{patient.precordiumFindings}</p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -266,56 +300,181 @@ export default function PatientDetail() {
               <CardTitle>Laboratory Investigations</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="space-y-4">
+                {/* Complete Blood Count */}
                 <div>
-                  <p className="text-sm text-muted-foreground">Hemoglobin</p>
-                  <p className="font-medium">{patient.hemoglobin || 'N/A'} g/dL</p>
+                  <p className="text-sm font-semibold mb-2">Complete Blood Count (CBC)</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Hemoglobin</p>
+                      <p className="font-medium">{patient.hemoglobin || 'N/A'} g/dL</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Hematocrit</p>
+                      <p className="font-medium">{patient.hematocrit || 'N/A'}%</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">MCV</p>
+                      <p className="font-medium">{patient.mcv || 'N/A'} fL</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Total WBC Count</p>
+                      <p className="font-medium">{patient.totalCount || 'N/A'}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Platelet Count</p>
+                      <p className="font-medium">{patient.plateletCount || 'N/A'}</p>
+                    </div>
+                  </div>
                 </div>
+
+                {/* Lipid Profile */}
                 <div>
-                  <p className="text-sm text-muted-foreground">Total Count</p>
-                  <p className="font-medium">{patient.totalCount || 'N/A'}</p>
+                  <p className="text-sm font-semibold mb-2">Lipid Profile</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Total Cholesterol</p>
+                      <p className="font-medium">{patient.totalCholesterol || 'N/A'} mg/dL</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">LDL</p>
+                      <p className="font-medium">{patient.ldl || 'N/A'} mg/dL</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">HDL</p>
+                      <p className="font-medium">{patient.hdl || 'N/A'} mg/dL</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Triglycerides</p>
+                      <p className="font-medium">{patient.triglycerides || 'N/A'} mg/dL</p>
+                    </div>
+                  </div>
                 </div>
+
+                {/* Electrolytes */}
                 <div>
-                  <p className="text-sm text-muted-foreground">Platelet Count</p>
-                  <p className="font-medium">{patient.plateletCount || 'N/A'}</p>
+                  <p className="text-sm font-semibold mb-2">Electrolytes</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Sodium</p>
+                      <p className="font-medium">{patient.sodium || 'N/A'} mEq/L</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Potassium</p>
+                      <p className="font-medium">{patient.potassium || 'N/A'} mEq/L</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Chloride</p>
+                      <p className="font-medium">{patient.chloride || 'N/A'} mEq/L</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Bicarbonate</p>
+                      <p className="font-medium">{patient.bicarbonate || 'N/A'} mEq/L</p>
+                    </div>
+                  </div>
                 </div>
+
+                {/* Renal & Metabolic */}
                 <div>
-                  <p className="text-sm text-muted-foreground">Blood Glucose</p>
-                  <p className="font-medium">{patient.glucose || 'N/A'} mg/dL</p>
+                  <p className="text-sm font-semibold mb-2">Renal & Metabolic</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Blood Glucose</p>
+                      <p className="font-medium">{patient.glucose || 'N/A'} mg/dL</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">HbA1c</p>
+                      <p className="font-medium">{patient.hba1c || 'N/A'}%</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Creatinine</p>
+                      <p className="font-medium">{patient.creatinine || 'N/A'} mg/dL</p>
+                    </div>
+                  </div>
                 </div>
+
+                {/* Cardiac Biomarkers */}
                 <div>
-                  <p className="text-sm text-muted-foreground">Creatinine</p>
-                  <p className="font-medium">{patient.creatinine || 'N/A'} mg/dL</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Total Cholesterol</p>
-                  <p className="font-medium">{patient.totalCholesterol || 'N/A'} mg/dL</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">LDL</p>
-                  <p className="font-medium">{patient.ldl || 'N/A'} mg/dL</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">HDL</p>
-                  <p className="font-medium">{patient.hdl || 'N/A'} mg/dL</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Triglycerides</p>
-                  <p className="font-medium">{patient.triglycerides || 'N/A'} mg/dL</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Troponin I</p>
-                  <p className="font-medium">{patient.troponinI || 'N/A'}</p>
+                  <p className="text-sm font-semibold mb-2">Cardiac Biomarkers</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Troponin I</p>
+                      <p className="font-medium">{patient.troponinI || 'N/A'}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">NT-proBNP</p>
+                      <p className="font-medium">{patient.ntProBNP || 'N/A'} pg/mL</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Procalcitonin</p>
+                      <p className="font-medium">{patient.procalcitonin || 'N/A'} ng/mL</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* Investigations */}
-          {(patient.ecgFindings || patient.echoOthers || patient.chestXray) && (
+          {/* Echocardiography */}
+          {(patient.ivsd || patient.leftAtrium || patient.lvidd || patient.lvef || patient.valveStatus || patient.shunts || patient.echoOthers) && (
             <Card>
               <CardHeader>
-                <CardTitle>Investigations</CardTitle>
+                <CardTitle>Echocardiography</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {patient.ivsd && (
+                    <div>
+                      <p className="text-sm text-muted-foreground">IVSD</p>
+                      <p className="font-medium">{patient.ivsd} mm</p>
+                    </div>
+                  )}
+                  {patient.leftAtrium && (
+                    <div>
+                      <p className="text-sm text-muted-foreground">Left Atrium</p>
+                      <p className="font-medium">{patient.leftAtrium} mm</p>
+                    </div>
+                  )}
+                  {patient.lvidd && (
+                    <div>
+                      <p className="text-sm text-muted-foreground">LVIDD</p>
+                      <p className="font-medium">{patient.lvidd} mm</p>
+                    </div>
+                  )}
+                  {patient.lvef && (
+                    <div>
+                      <p className="text-sm text-muted-foreground">LVEF</p>
+                      <p className="font-medium">{patient.lvef}%</p>
+                    </div>
+                  )}
+                </div>
+                {patient.valveStatus && (
+                  <div className="mt-4">
+                    <p className="text-sm text-muted-foreground font-semibold">Valve Status</p>
+                    <p>{patient.valveStatus}</p>
+                  </div>
+                )}
+                {patient.shunts && (
+                  <div className="mt-4">
+                    <p className="text-sm text-muted-foreground font-semibold">Shunts</p>
+                    <p>{patient.shunts}</p>
+                  </div>
+                )}
+                {patient.echoOthers && (
+                  <div className="mt-4">
+                    <p className="text-sm text-muted-foreground font-semibold">Other Findings</p>
+                    <p>{patient.echoOthers}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Other Investigations */}
+          {(patient.ecgFindings || patient.chestXray || patient.exerciseToleranceTest) && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Other Investigations</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {patient.ecgFindings && (
@@ -324,16 +483,16 @@ export default function PatientDetail() {
                     <p>{patient.ecgFindings}</p>
                   </div>
                 )}
-                {patient.echoOthers && (
-                  <div>
-                    <p className="text-sm text-muted-foreground font-semibold">Echocardiography Findings</p>
-                    <p>{patient.echoOthers}</p>
-                  </div>
-                )}
                 {patient.chestXray && (
                   <div>
-                    <p className="text-sm text-muted-foreground font-semibold">Chest X-Ray Findings</p>
+                    <p className="text-sm text-muted-foreground font-semibold">Chest X-Ray</p>
                     <p>{patient.chestXray}</p>
+                  </div>
+                )}
+                {patient.exerciseToleranceTest && (
+                  <div>
+                    <p className="text-sm text-muted-foreground font-semibold">Exercise Tolerance Test</p>
+                    <p className="font-medium capitalize">{patient.exerciseToleranceTest}</p>
                   </div>
                 )}
               </CardContent>
@@ -358,6 +517,54 @@ export default function PatientDetail() {
                     <p>{patient.otherComorbidities}</p>
                   </div>
                 )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Medical History */}
+          {patient.medicalHistory && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Medical History</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="whitespace-pre-wrap">{patient.medicalHistory}</p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Treatment Plan */}
+          {patient.treatmentPlan && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Treatment Plan</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="whitespace-pre-wrap">{patient.treatmentPlan}</p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Prognosis */}
+          {patient.prognosis && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Prognosis</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="whitespace-pre-wrap">{patient.prognosis}</p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Clinical Notes */}
+          {patient.clinicalNotes && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Clinical Notes</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="whitespace-pre-wrap">{patient.clinicalNotes}</p>
               </CardContent>
             </Card>
           )}
