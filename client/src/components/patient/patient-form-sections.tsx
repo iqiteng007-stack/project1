@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { X, Plus, Upload, FileImage, Trash2 } from "lucide-react";
+import { X, Plus, Upload, FileImage, Trash2, Eye } from "lucide-react";
 import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -164,6 +164,11 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
   const removeReport = (index: number) => {
     const currentReports = form.getValues("medicalReports") || [];
     form.setValue("medicalReports", currentReports.filter((_: any, i: number) => i !== index));
+  };
+
+  const viewReport = (fileUrl: string) => {
+    if (!fileUrl) return;
+    window.open(fileUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -1956,18 +1961,32 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                             {report.originalName || `Document ${index + 1}`}
                           </p>
                         </div>
-                        {!isViewMode && (
+                        <div className="absolute -top-2 -right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <Button
                             type="button"
-                            variant="destructive"
+                            variant="default"
                             size="sm"
-                            className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                            onClick={() => removeReport(index)}
-                            data-testid={`button-remove-report-${index}`}
+                            className="h-6 w-6 p-0"
+                            onClick={() => viewReport(report.fileUrl)}
+                            data-testid={`button-view-report-${index}`}
+                            title="View file"
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Eye className="h-3 w-3" />
                           </Button>
-                        )}
+                          {!isViewMode && (
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="sm"
+                              className="h-6 w-6 p-0"
+                              onClick={() => removeReport(index)}
+                              data-testid={`button-remove-report-${index}`}
+                              title="Remove file"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
