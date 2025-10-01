@@ -79,7 +79,7 @@ export default function Reports() {
     },
   });
 
-  const handleGenerateReport = () => {
+  const handleGenerateReport = async () => {
     if (!reportType) {
       toast({
         title: "Validation Error",
@@ -89,22 +89,153 @@ export default function Reports() {
       return;
     }
 
-    const reportData = {
-      title: `${reportType.replace('_', ' ').toUpperCase()} - ${new Date().toLocaleDateString()}`,
-      type: reportType,
-      dateRange: {
+    try {
+      // Fetch data to generate report content
+      const dateRangeParams = {
         from: fromDate || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         to: toDate || new Date().toISOString().split('T')[0]
-      },
-      filters: {
+      };
+
+      // Fetch diagnosis stats and patient data
+      const diagnosisResponse = await fetch(`/api/dashboard/diagnosis-stats?from=${dateRangeParams.from}&to=${dateRangeParams.to}`);
+      const diagnosisData = await diagnosisResponse.json();
+      
+      const patientsResponse = await fetch(`/api/patients?dateFrom=${dateRangeParams.from}&dateTo=${dateRangeParams.to}&limit=1000`);
+      const patientsData = await patientsResponse.json();
+
+      // Generate content based on report type
+      let content = generateReportContent(reportType, diagnosisData, patientsData, {
         includeDemographics: includeDemo,
         includeTreatmentOutcomes: includeOutcomes,
         includeFinancialData: includeFinancial,
         includeQualityMetrics: includeQuality
-      }
-    };
+      });
 
-    generateReportMutation.mutate(reportData);
+      const reportData = {
+        title: `${reportType.replace('_', ' ').toUpperCase()} - ${new Date().toLocaleDateString()}`,
+        type: reportType,
+        content: content,
+        dateRange: dateRangeParams,
+        filters: {
+          includeDemographics: includeDemo,
+          includeTreatmentOutcomes: includeOutcomes,
+          includeFinancialData: includeFinancial,
+          includeQualityMetrics: includeQuality
+        }
+      };
+
+      generateReportMutation.mutate(reportData);
+    } catch (error) {
+      console.error("Error generating report:", error);
+      toast({
+        title: "Error",
+        description: "Failed to generate report content",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const generateReportContent = (type: string, diagnosisData: any, patientsData: any, filters: any) => {
+    let content = `Report Generated: ${new Date().toLocaleString()}\n`;
+    content += `Date Range: ${fromDate || 'Last 30 days'} to ${toDate || 'Today'}\n\n`;
+
+    if (type === 'diagnosis_stats') {
+      content += `=== DIAGNOSIS STATISTICS ===\n\n`;
+      content += `Total Patients in Period: ${patientsData.total || 0}\n\n`;
+      
+      if (diagnosisData && diagnosisData.length > 0) {
+        content += `Diagnosis Breakdown:\n`;
+        diagnosisData.forEach((item: any) => {
+          content += `  • ${item.diagnosis}: ${item.count} patients (${item.percentage}%)\n`;
+        });
+      } else {
+        content += `No diagnosis data available for the selected period.\n`;
+      }
+    } else if (type === 'patient_summary') {
+      content += `=== PATIENT SUMMARY REPORT ===\n\n`;
+      content += `Total Patients: ${patientsData.total || 0}\n\n`;
+      
+      if (patientsData.patients && patientsData.patients.length > 0) {
+        const statusCounts = patientsData.patients.reduce((acc: any, p: any) => {
+          acc[p.status] = (acc[p.status] || 0) + 1;
+          return acc;
+        }, {});
+        
+        content += `Status Distribution:\n`;
+        Object.entries(statusCounts).forEach(([status, count]) => {
+          content += `  • ${status}: ${count} patients\n`;
+        });
+        
+        content += `\nRecent Patients:\n`;
+        patientsData.patients.slice(0, 10).forEach((p: any, index: number) => {
+          content += `${index + 1}. ${p.fullName} - ${p.diagnosis} (${p.status})\n`;
+        });
+      }
+    } else if (type === 'treatment_analysis') {
+      content += `=== TREATMENT ANALYSIS REPORT ===\n\n`;
+      content += `Total Patients Analyzed: ${patientsData.total || 0}\n\n`;
+      
+      if (patientsData.patients && patientsData.patients.length > 0) {
+        const withTreatment = patientsData.patients.filter((p: any) => p.treatmentPlan).length;
+        content += `Patients with Treatment Plans: ${withTreatment}\n`;
+        content += `Patients without Treatment Plans: ${patientsData.total - withTreatment}\n\n`;
+        
+        const riskLevels = patientsData.patients.reduce((acc: any, p: any) => {
+          if (p.riskFactors && p.riskFactors.length > 0) {
+            const level = p.riskFactors.length >= 3 ? 'High' : p.riskFactors.length >= 1 ? 'Medium' : 'Low';
+            acc[level] = (acc[level] || 0) + 1;
+          }
+          return acc;
+        }, {});
+        
+        content += `Risk Level Distribution:\n`;
+        Object.entries(riskLevels).forEach(([level, count]) => {
+          content += `  • ${level} Risk: ${count} patients\n`;
+        });
+      }
+    } else if (type === 'financial_report') {
+      content += `=== FINANCIAL REPORT ===\n\n`;
+      content += `Total Patients in Period: ${patientsData.total || 0}\n\n`;
+      content += `Note: Financial data tracking not yet implemented.\n`;
+      content += `This report will include billing, treatment costs, and revenue analysis.\n`;
+    }
+
+    // Add filter information
+    content += `\n=== APPLIED FILTERS ===\n`;
+    if (filters.includeDemographics) content += `✓ Demographics included\n`;
+    if (filters.includeTreatmentOutcomes) content += `✓ Treatment outcomes included\n`;
+    if (filters.includeFinancialData) content += `✓ Financial data included\n`;
+    if (filters.includeQualityMetrics) content += `✓ Quality metrics included\n`;
+
+    // Add demographics if filter is enabled
+    if (filters.includeDemographics && patientsData.patients && patientsData.patients.length > 0) {
+      content += `\n=== DEMOGRAPHICS ===\n`;
+      const genderCounts = patientsData.patients.reduce((acc: any, p: any) => {
+        acc[p.gender] = (acc[p.gender] || 0) + 1;
+        return acc;
+      }, {});
+      
+      content += `Gender Distribution:\n`;
+      Object.entries(genderCounts).forEach(([gender, count]) => {
+        content += `  • ${gender}: ${count} patients\n`;
+      });
+      
+      const ages = patientsData.patients
+        .map((p: any) => p.age)
+        .filter((age: any) => age !== null && age !== undefined);
+      
+      if (ages.length > 0) {
+        const avgAge = ages.reduce((a: number, b: number) => a + b, 0) / ages.length;
+        const minAge = Math.min(...ages);
+        const maxAge = Math.max(...ages);
+        content += `\nAge Statistics:\n`;
+        content += `  • Average Age: ${avgAge.toFixed(1)} years\n`;
+        content += `  • Age Range: ${minAge} - ${maxAge} years\n`;
+      }
+    }
+
+    content += `\n--- End of Report ---`;
+    return content;
   };
 
   const handleExportPDF = async () => {
