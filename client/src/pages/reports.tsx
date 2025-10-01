@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -23,12 +25,19 @@ import {
   TrendingUp,
   Activity,
   Calendar,
-  CheckCircle
+  CheckCircle,
+  Printer
 } from "lucide-react";
 
 export default function Reports() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const [location] = useLocation();
+  
+  // Get tab from URL query params
+  const searchParams = new URLSearchParams(window.location.search);
+  const urlTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(urlTab || 'generate');
   const [reportType, setReportType] = useState("");
   const [dateRange, setDateRange] = useState("");
   const [fromDate, setFromDate] = useState("");
@@ -308,6 +317,136 @@ export default function Reports() {
     });
   };
 
+  const handlePrintReport = (report: any) => {
+    // Create a new window for printing
+    const printWindow = window.open('', '_blank', 'width=800,height=600');
+    
+    if (!printWindow) {
+      toast({
+        title: "Print Error",
+        description: "Please allow pop-ups to print reports",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Format the report content for printing
+    const printContent = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>${report.title}</title>
+          <style>
+            @page {
+              size: A4;
+              margin: 2cm;
+            }
+            body {
+              font-family: Arial, sans-serif;
+              line-height: 1.6;
+              color: #333;
+              max-width: 800px;
+              margin: 0 auto;
+              padding: 20px;
+            }
+            h1 {
+              color: #1a56db;
+              border-bottom: 3px solid #1a56db;
+              padding-bottom: 10px;
+              margin-bottom: 20px;
+            }
+            .meta-info {
+              background: #f3f4f6;
+              padding: 15px;
+              border-radius: 8px;
+              margin-bottom: 20px;
+            }
+            .meta-info p {
+              margin: 5px 0;
+            }
+            .content {
+              white-space: pre-wrap;
+              background: #fff;
+              padding: 15px;
+              border: 1px solid #e5e7eb;
+              border-radius: 8px;
+            }
+            .filters {
+              margin: 15px 0;
+            }
+            .filter-tag {
+              display: inline-block;
+              background: #dbeafe;
+              color: #1e40af;
+              padding: 4px 12px;
+              border-radius: 4px;
+              margin-right: 8px;
+              margin-bottom: 8px;
+              font-size: 14px;
+            }
+            @media print {
+              body {
+                padding: 0;
+              }
+              .no-print {
+                display: none;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <h1>${report.title}</h1>
+          
+          <div class="meta-info">
+            <p><strong>Report Type:</strong> ${report.type?.replace('_', ' ') || 'N/A'}</p>
+            <p><strong>Generated On:</strong> ${new Date(report.createdAt).toLocaleString()}</p>
+            ${report.dateRange ? `
+              <p><strong>Date Range:</strong> ${report.dateRange.from} to ${report.dateRange.to}</p>
+            ` : ''}
+          </div>
+
+          ${report.filters && Object.keys(report.filters).length > 0 ? `
+            <div class="filters">
+              <strong>Applied Filters:</strong><br>
+              ${report.filters.includeDemographics ? '<span class="filter-tag">Demographics</span>' : ''}
+              ${report.filters.includeTreatmentOutcomes ? '<span class="filter-tag">Treatment Outcomes</span>' : ''}
+              ${report.filters.includeFinancialData ? '<span class="filter-tag">Financial Data</span>' : ''}
+              ${report.filters.includeQualityMetrics ? '<span class="filter-tag">Quality Metrics</span>' : ''}
+            </div>
+          ` : ''}
+
+          <div class="content">
+            ${report.content || 'No content available'}
+          </div>
+
+          <div class="no-print" style="margin-top: 20px; text-align: center;">
+            <button onclick="window.print()" style="padding: 10px 20px; background: #1a56db; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px;">
+              Print Report
+            </button>
+            <button onclick="window.close()" style="padding: 10px 20px; background: #6b7280; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; margin-left: 10px;">
+              Close
+            </button>
+          </div>
+        </body>
+      </html>
+    `;
+
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    
+    // Auto-print after content loads
+    printWindow.onload = () => {
+      setTimeout(() => {
+        printWindow.print();
+      }, 250);
+    };
+
+    toast({
+      title: "Print Preview Opened",
+      description: "Report opened in new window for printing",
+    });
+  };
+
   if ((user as User)?.role === 'user') {
     return (
       <div className="p-6">
@@ -333,8 +472,21 @@ export default function Reports() {
         <p className="text-muted-foreground">Generate and view clinic reports</p>
       </div>
 
-      {/* Report Generation and Quick Stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="mb-6">
+          <TabsTrigger value="generate" data-testid="tab-generate">
+            <BarChart3 className="mr-2 h-4 w-4" />
+            Generate Report
+          </TabsTrigger>
+          <TabsTrigger value="print" data-testid="tab-print">
+            <Printer className="mr-2 h-4 w-4" />
+            Print Reports
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="generate">
+          {/* Report Generation and Quick Stats */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         {/* Report Generation */}
         <Card className="lg:col-span-2">
           <CardHeader>
@@ -678,6 +830,62 @@ export default function Reports() {
           )}
         </DialogContent>
       </Dialog>
+        </TabsContent>
+
+        <TabsContent value="print">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Printer className="mr-2 h-5 w-5" />
+                Print Reports
+              </CardTitle>
+              <CardDescription>
+                Select and print existing reports
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {reportsLoading ? (
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground">Loading reports...</p>
+                </div>
+              ) : reportsData?.reports && reportsData.reports.length > 0 ? (
+                <div className="space-y-4">
+                  {reportsData.reports.map((report: any) => (
+                    <div key={report.id} className="border rounded-lg p-4 print-card">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h3 className="font-semibold mb-1">{report.title}</h3>
+                          <div className="text-sm text-muted-foreground space-y-1">
+                            <p>Type: {report.type?.replace('_', ' ')}</p>
+                            <p>Generated: {new Date(report.createdAt).toLocaleDateString()}</p>
+                            {report.dateRange && (
+                              <p>Period: {report.dateRange.from} to {report.dateRange.to}</p>
+                            )}
+                          </div>
+                        </div>
+                        <Button 
+                          onClick={() => handlePrintReport(report)}
+                          size="sm"
+                          data-testid={`button-print-report-${report.id}`}
+                        >
+                          <Printer className="mr-2 h-4 w-4" />
+                          Print
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Printer className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>No reports available to print</p>
+                  <p className="text-sm mt-2">Generate reports from the "Generate Report" tab first</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
