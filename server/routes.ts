@@ -274,6 +274,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/reports/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const reportId = req.params.id;
+      const userId = req.user.id;
+      const user = req.user;
+      
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
+
+      const report = await storage.getReportById(reportId);
+      
+      if (!report) {
+        return res.status(404).json({ message: "Report not found" });
+      }
+
+      // Check permissions: super_admin can see all, others only their own
+      if (user.role !== 'super_admin' && report.generatedBy !== userId) {
+        return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      res.json(report);
+    } catch (error) {
+      console.error("Error fetching report:", error);
+      res.status(500).json({ message: "Failed to fetch report" });
+    }
+  });
+
   // Configure multer for file uploads
   const uploadsDir = path.join(process.cwd(), 'uploads');
   if (!fs.existsSync(uploadsDir)) {

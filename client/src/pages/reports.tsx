@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -36,6 +37,8 @@ export default function Reports() {
   const [includeOutcomes, setIncludeOutcomes] = useState(false);
   const [includeFinancial, setIncludeFinancial] = useState(false);
   const [includeQuality, setIncludeQuality] = useState(false);
+  const [selectedReport, setSelectedReport] = useState<any>(null);
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
 
   const { data: reportsData, isLoading: reportsLoading } = useQuery<ReportsResponse>({
     queryKey: ['/api/reports'],
@@ -125,6 +128,53 @@ export default function Reports() {
         variant: "destructive",
       });
     }
+  };
+
+  const handleViewReport = (report: any) => {
+    setSelectedReport(report);
+    setIsViewDialogOpen(true);
+  };
+
+  const handleDownloadReport = async (report: any) => {
+    try {
+      const reportContent = {
+        title: report.title,
+        date: new Date(report.createdAt).toLocaleDateString(),
+        content: report.content || "Report details would be displayed here.",
+        type: report.type,
+        dateRange: report.dateRange
+      };
+      
+      await generatePDF(reportContent, `${report.title.replace(/\s+/g, '-')}.pdf`);
+      
+      toast({
+        title: "Download Complete",
+        description: `${report.title} has been downloaded`,
+      });
+    } catch (error) {
+      toast({
+        title: "Download Error",
+        description: "Failed to download report",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleShareReport = (report: any) => {
+    const reportUrl = `${window.location.origin}/reports/${report.id}`;
+    
+    navigator.clipboard.writeText(reportUrl).then(() => {
+      toast({
+        title: "Link Copied",
+        description: "Report link copied to clipboard",
+      });
+    }).catch(() => {
+      toast({
+        title: "Share Error",
+        description: "Failed to copy link",
+        variant: "destructive",
+      });
+    });
   };
 
   if ((user as User)?.role === 'user') {
@@ -378,6 +428,7 @@ export default function Reports() {
                     <Button 
                       variant="ghost" 
                       size="sm"
+                      onClick={() => handleViewReport(report)}
                       data-testid={`button-view-report-${report.id}`}
                       title="View Report"
                     >
@@ -386,6 +437,7 @@ export default function Reports() {
                     <Button 
                       variant="ghost" 
                       size="sm"
+                      onClick={() => handleDownloadReport(report)}
                       data-testid={`button-download-report-${report.id}`}
                       title="Download"
                     >
@@ -394,6 +446,7 @@ export default function Reports() {
                     <Button 
                       variant="ghost" 
                       size="sm"
+                      onClick={() => handleShareReport(report)}
                       data-testid={`button-share-report-${report.id}`}
                       title="Share"
                     >
@@ -419,6 +472,81 @@ export default function Reports() {
           )}
         </CardContent>
       </Card>
+
+      {/* View Report Dialog */}
+      <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{selectedReport?.title}</DialogTitle>
+          </DialogHeader>
+          {selectedReport && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <p className="text-muted-foreground">Report Type</p>
+                  <p className="font-medium capitalize">{selectedReport.type?.replace('_', ' ')}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Generated On</p>
+                  <p className="font-medium">{new Date(selectedReport.createdAt).toLocaleDateString()}</p>
+                </div>
+                {selectedReport.dateRange && (
+                  <>
+                    <div>
+                      <p className="text-muted-foreground">From Date</p>
+                      <p className="font-medium">{selectedReport.dateRange.from}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">To Date</p>
+                      <p className="font-medium">{selectedReport.dateRange.to}</p>
+                    </div>
+                  </>
+                )}
+              </div>
+              
+              {selectedReport.filters && Object.keys(selectedReport.filters).length > 0 && (
+                <div>
+                  <p className="text-sm text-muted-foreground mb-2">Applied Filters</p>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedReport.filters.includeDemographics && (
+                      <span className="px-2 py-1 bg-secondary rounded text-xs">Demographics</span>
+                    )}
+                    {selectedReport.filters.includeTreatmentOutcomes && (
+                      <span className="px-2 py-1 bg-secondary rounded text-xs">Treatment Outcomes</span>
+                    )}
+                    {selectedReport.filters.includeFinancialData && (
+                      <span className="px-2 py-1 bg-secondary rounded text-xs">Financial Data</span>
+                    )}
+                    {selectedReport.filters.includeQualityMetrics && (
+                      <span className="px-2 py-1 bg-secondary rounded text-xs">Quality Metrics</span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <p className="text-sm text-muted-foreground mb-2">Report Content</p>
+                <div className="p-4 bg-secondary/50 rounded-lg">
+                  <p className="text-sm whitespace-pre-wrap">
+                    {selectedReport.content || "Report data will be displayed here based on the generated analytics and insights."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex space-x-2">
+                <Button onClick={() => handleDownloadReport(selectedReport)}>
+                  <Download className="mr-2 h-4 w-4" />
+                  Download PDF
+                </Button>
+                <Button variant="outline" onClick={() => handleShareReport(selectedReport)}>
+                  <Share className="mr-2 h-4 w-4" />
+                  Share Link
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

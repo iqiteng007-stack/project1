@@ -36,6 +36,7 @@ export interface IStorage {
   // Report operations
   createReport(report: InsertReport): Promise<Report>;
   getReports(userId?: string, limit?: number, offset?: number): Promise<{ reports: Report[], total: number }>;
+  getReportById(id: string): Promise<Report | undefined>;
   deleteReport(id: string): Promise<void>;
   
   // Activity log operations
@@ -237,6 +238,14 @@ export class DatabaseStorage implements IStorage {
       reports: reportResults,
       total: totalResult.count
     };
+  }
+
+  async getReportById(id: string): Promise<Report | undefined> {
+    const [report] = await db
+      .select()
+      .from(reports)
+      .where(eq(reports.id, id));
+    return report;
   }
 
   async deleteReport(id: string): Promise<void> {
