@@ -56,6 +56,20 @@ export function Sidebar() {
               </h3>
             </div>
             
+            {/* Banner for Administration Section */}
+            {section.title === "Administration" && (
+              <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950 dark:to-cyan-950 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <div className="text-center">
+                  <p className="text-xs font-semibold text-blue-900 dark:text-blue-100 mb-1">
+                    System Administration
+                  </p>
+                  <p className="text-[10px] text-blue-700 dark:text-blue-300">
+                    Manage users and settings
+                  </p>
+                </div>
+              </div>
+            )}
+            
             {section.items.map((item) => {
               if (!hasAccess(item.roles)) return null;
               
