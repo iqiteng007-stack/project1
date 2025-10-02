@@ -48,27 +48,13 @@ export function Sidebar() {
   return (
     <aside className="w-64 bg-card border-r border-border no-print" data-testid="sidebar">
       <nav className="p-4 space-y-2">
-        {menuItems.map((section) => (
+        {menuItems.map((section, sectionIndex) => (
           <div key={section.title}>
             <div className="mb-6">
               <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                 {section.title}
               </h3>
             </div>
-            
-            {/* Banner for Administration Section */}
-            {section.title === "Administration" && (
-              <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950 dark:to-cyan-950 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <div className="text-center">
-                  <p className="text-xs font-semibold text-blue-900 dark:text-blue-100 mb-1">
-                    System Administration
-                  </p>
-                  <p className="text-[10px] text-blue-700 dark:text-blue-300">
-                    Manage users and settings
-                  </p>
-                </div>
-              </div>
-            )}
             
             {section.items.map((item) => {
               if (!hasAccess(item.roles)) return null;
@@ -95,6 +81,18 @@ export function Sidebar() {
             })}
           </div>
         ))}
+        
+        {/* Banner visible to all users */}
+        <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950 dark:to-cyan-950 border border-blue-200 dark:border-blue-800 rounded-lg">
+          <div className="text-center">
+            <p className="text-xs font-semibold text-blue-900 dark:text-blue-100 mb-1">
+              System Administration
+            </p>
+            <p className="text-[10px] text-blue-700 dark:text-blue-300">
+              Manage users and settings
+            </p>
+          </div>
+        </div>
       </nav>
     </aside>
   );
