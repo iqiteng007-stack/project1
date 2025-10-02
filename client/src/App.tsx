@@ -15,6 +15,7 @@ import Reports from "@/pages/reports";
 import UserManagement from "@/pages/user-management";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -57,6 +58,7 @@ function AuthenticatedLayout() {
         <main className="flex-1 overflow-auto">
           <Router />
         </main>
+        <Footer />
       </div>
     </div>
   );
