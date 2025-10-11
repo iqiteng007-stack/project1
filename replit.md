@@ -41,6 +41,20 @@ Preferred communication style: Simple, everyday language.
   - Server-side role authorization checks on admin endpoints
 - **Approval Workflow**: New users default to isApproved=false and require administrator approval before login access
 
+## Data Isolation & Multi-Tenancy
+- **Doctor Data Isolation**: Each doctor can only view, edit, and delete patients they created
+  - Patients filtered by `created_by` field matching the doctor's user ID
+  - Dashboard statistics (patient count, critical cases, appointments) show only the doctor's patients
+  - Report counts filtered by `generated_by` field
+  - Activity logs access restricted to the doctor's own patients
+  - Diagnosis statistics scoped to the doctor's patient data only
+- **Super Admin Access**: Full visibility across all patients and data regardless of creator
+- **Executive (User) Access**: Full visibility across all patients and data
+- **Implementation**:
+  - Filtering enforced at storage layer in `searchPatients`, `getDashboardStats`, `getDiagnosisStats`
+  - Permission checks at route layer for individual patient operations (view, edit, delete, activity logs)
+  - Cannot be bypassed through API manipulation - server-side validation on all endpoints
+
 ## Key Data Models
 - **Users**: Role-based user management with profile information
 - **Patients**: Comprehensive patient records with medical history, risk factors, and clinical data
