@@ -122,7 +122,7 @@ export default function Login() {
       <div className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-4">
-          <div className="mx-auto w-24 h-24 flex items-center justify-center">
+          <div className="mx-auto w-40 h-40 flex items-center justify-center">
             <img 
               src={logoImage} 
               alt="Department of Cardiology Logo" 

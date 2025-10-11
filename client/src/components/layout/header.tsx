@@ -44,7 +44,7 @@ export function Header() {
     <header className="bg-card border-b border-border shadow-sm no-print" data-testid="header">
       <div className="flex items-center justify-between px-6 py-4">
         <div className="flex items-center space-x-4">
-          <div className="w-12 h-12 flex items-center justify-center">
+          <div className="w-20 h-20 flex items-center justify-center">
             <img 
               src={logoImage} 
               alt="Department of Cardiology Logo" 
