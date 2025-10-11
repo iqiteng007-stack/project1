@@ -42,6 +42,8 @@ export const users = pgTable("users", {
   password: varchar("password").notNull(),
   firstName: varchar("first_name").notNull(),
   lastName: varchar("last_name").notNull(),
+  mobileNumber: varchar("mobile_number"),
+  mobileVerified: boolean("mobile_verified").notNull().default(false),
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role", { enum: ["super_admin", "doctor", "user"] }).notNull().default("user"),
   isActive: boolean("is_active").notNull().default(true),
