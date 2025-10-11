@@ -313,7 +313,7 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                 name="address"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Address</FormLabel>
+                    <FormLabel>Residence</FormLabel>
                     <FormControl>
                       <Textarea 
                         placeholder="Complete address" 
@@ -334,7 +334,7 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone</FormLabel>
+                  <FormLabel>Mobile</FormLabel>
                   <FormControl>
                     <Input 
                       type="tel" 
@@ -370,18 +370,41 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
             
             <FormField
               control={form.control}
+              name="facilities"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Facilities</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Healthcare facilities" 
+                      {...field} 
+                      readOnly={isViewMode}
+                      data-testid="input-facilities"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
               name="referredFrom"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Referred From</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="Referring doctor/hospital" 
-                      {...field} 
-                      readOnly={isViewMode}
-                      data-testid="input-referred-from"
-                    />
-                  </FormControl>
+                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isViewMode}>
+                    <FormControl>
+                      <SelectTrigger data-testid="select-referred-from">
+                        <SelectValue placeholder="Select referral source" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="Doctor">Doctor</SelectItem>
+                      <SelectItem value="Hospital">Hospital</SelectItem>
+                      <SelectItem value="Others">Others</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

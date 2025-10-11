@@ -65,6 +65,7 @@ export const patients = pgTable("patients", {
   address: text("address"),
   phone: varchar("phone"),
   occupation: varchar("occupation"),
+  facilities: varchar("facilities"),
   referredFrom: varchar("referred_from"),
   
   // Visit Information
