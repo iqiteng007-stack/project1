@@ -922,6 +922,62 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                   )}
                 />
               </div>
+
+              <div className="mt-6">
+                <FormLabel>Past H/O Hospital Admission</FormLabel>
+                <div className="space-y-3 mt-2">
+                  <FormField
+                    control={form.control}
+                    name="pastHospitalAdmission"
+                    render={({ field }) => (
+                      <RadioGroup
+                        value={field.value === true ? "yes" : field.value === false ? "no" : ""}
+                        onValueChange={(value) => field.onChange(value === "yes")}
+                        disabled={isViewMode}
+                      >
+                        <div className="flex items-center space-x-4">
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem 
+                              value="yes" 
+                              id="hospital-admission-yes"
+                              data-testid="radio-hospital-admission-yes"
+                            />
+                            <label htmlFor="hospital-admission-yes">Yes</label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem 
+                              value="no" 
+                              id="hospital-admission-no"
+                              data-testid="radio-hospital-admission-no"
+                            />
+                            <label htmlFor="hospital-admission-no">No</label>
+                          </div>
+                        </div>
+                      </RadioGroup>
+                    )}
+                  />
+                  
+                  {form.watch("pastHospitalAdmission") === true && (
+                    <FormField
+                      control={form.control}
+                      name="pastHospitalAdmissionDetails"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              placeholder="Specify details..."
+                              disabled={isViewMode}
+                              data-testid="input-hospital-admission-details"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+                </div>
+              </div>
             </div>
             
             <div>
