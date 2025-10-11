@@ -82,3 +82,12 @@ Preferred communication style: Simple, everyday language.
 - **@replit/vite-plugin-***: Replit-specific development enhancements
 - **typescript**: Type safety and development experience
 - **vite**: Fast build tool and development server
+
+# Pending Integrations
+
+## SMS/OTP Verification
+- **Status**: Not configured
+- **Purpose**: Mobile number verification for doctor signups
+- **Provider**: Twilio (dismissed by user)
+- **Next Steps**: User needs to provide Twilio credentials (Account SID, Auth Token, Phone Number) or choose alternative SMS provider
+- **Database Schema**: Mobile number fields (mobileNumber, mobileVerified) already added to users table

@@ -124,7 +124,7 @@ export async function setupAuth(app: Express) {
 
   app.post("/api/signup", async (req, res) => {
     try {
-      const { email, password, firstName, lastName, role = "user" } = req.body;
+      const { email, password, firstName, lastName, role = "user", mobileNumber } = req.body;
 
       if (!email || !password || !firstName || !lastName) {
         return res.status(400).json({ message: "All fields are required" });
@@ -132,6 +132,33 @@ export async function setupAuth(app: Express) {
 
       if (role && !["doctor", "user"].includes(role)) {
         return res.status(400).json({ message: "Invalid role. Must be 'doctor' or 'user'" });
+      }
+
+      // Validate and format mobile number for doctors
+      let formattedMobileNumber = null;
+      if (role === "doctor") {
+        if (!mobileNumber) {
+          return res.status(400).json({ message: "Mobile number is required for doctors" });
+        }
+        
+        // Extract digits only and validate format
+        const cleanNumber = mobileNumber.replace(/\D/g, '');
+        
+        // Handle if they included +880 or just the 10 digits
+        let finalNumber = cleanNumber;
+        if (cleanNumber.startsWith('880')) {
+          finalNumber = cleanNumber.substring(3);
+        }
+        
+        // Validate it's exactly 10 digits
+        if (!/^\d{10}$/.test(finalNumber)) {
+          return res.status(400).json({ 
+            message: "Mobile number must be exactly 10 digits (Bangladesh format)" 
+          });
+        }
+        
+        // Format with +880 prefix
+        formattedMobileNumber = `+880${finalNumber}`;
       }
 
       const existingUser = await storage.getUserByEmail(email);
@@ -146,6 +173,8 @@ export async function setupAuth(app: Express) {
         password: hashedPassword,
         firstName,
         lastName,
+        mobileNumber: formattedMobileNumber,
+        mobileVerified: false,
         role: role || "user",
         isActive: true,
         isApproved: false,

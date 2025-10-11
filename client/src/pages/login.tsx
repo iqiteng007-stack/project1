@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Footer } from "@/components/layout/footer";
@@ -24,6 +25,8 @@ export default function Login() {
   const [signupPassword, setSignupPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
+  const [role, setRole] = useState("");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,19 +59,43 @@ export default function Login() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!role) {
+      toast({
+        variant: "destructive",
+        title: "Role required",
+        description: "Please select your role (Doctor or Executive)",
+      });
+      return;
+    }
+
+    if (role === "doctor" && !mobileNumber) {
+      toast({
+        variant: "destructive",
+        title: "Mobile number required",
+        description: "Doctors must provide a mobile number for verification",
+      });
+      return;
+    }
+
     setIsLoading(true);
 
     try {
+      const fullMobileNumber = mobileNumber ? `+880${mobileNumber}` : undefined;
+      
       const response = await apiRequest("POST", "/api/signup", {
         email: signupEmail,
         password: signupPassword,
         firstName,
         lastName,
+        role,
+        mobileNumber: fullMobileNumber,
       });
 
       toast({
         title: "Account created!",
-        description: "Please wait for administrator approval to access your account.",
+        description: role === "doctor" 
+          ? "Please wait for administrator approval to access your account."
+          : "Please wait for administrator approval to access your account.",
       });
 
       // Clear form
@@ -76,6 +103,8 @@ export default function Login() {
       setSignupPassword("");
       setFirstName("");
       setLastName("");
+      setMobileNumber("");
+      setRole("");
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -202,6 +231,43 @@ export default function Login() {
                     data-testid="input-signup-password"
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="role">Role</Label>
+                  <Select value={role} onValueChange={setRole} required>
+                    <SelectTrigger id="role" data-testid="select-role">
+                      <SelectValue placeholder="Select your role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="doctor" data-testid="option-doctor">Doctor</SelectItem>
+                      <SelectItem value="user" data-testid="option-executive">Executive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                {role === "doctor" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="mobile-number">Mobile Number (Bangladesh)</Label>
+                    <div className="flex gap-2">
+                      <div className="flex items-center bg-secondary px-3 rounded-md border border-input">
+                        <span className="text-sm font-medium">+880</span>
+                      </div>
+                      <Input
+                        id="mobile-number"
+                        type="tel"
+                        placeholder="1712345678"
+                        value={mobileNumber}
+                        onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, ''))}
+                        pattern="[0-9]{10}"
+                        maxLength={10}
+                        required
+                        data-testid="input-mobile-number"
+                        className="flex-1"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Enter 10-digit mobile number without country code
+                    </p>
+                  </div>
+                )}
                 <Button
                   type="submit"
                   className="w-full"
