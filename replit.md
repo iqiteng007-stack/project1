@@ -102,6 +102,30 @@ Preferred communication style: Simple, everyday language.
 - **typescript**: Type safety and development experience
 - **vite**: Fast build tool and development server
 
+# Key Features
+
+## Voice Recognition for Patient Forms
+- **Status**: Fully implemented using Web Speech API
+- **Browser Support**: Chrome, Edge, Safari (requires browser with Web Speech API support)
+- **Functionality**:
+  - Voice-to-text automatic form filling
+  - Real-time speech recognition with visual feedback
+  - Intelligent field mapping for medical terminology
+  - Support for common medical fields: name, age, gender, diagnosis, blood pressure, etc.
+  - Special handling for dropdown fields (gender, referred from)
+  - Voice commands like "Name: John Doe", "Age: 45", "Diagnosis: Hypertension"
+- **Privacy**: Processes locally in browser, no external API calls
+- **UI/UX**: 
+  - Microphone button with visual status indicators
+  - Live transcript display
+  - Toast notifications for field updates
+  - Helpful usage instructions
+  - Only available during patient creation or editing
+- **Implementation**:
+  - Custom hook: `useVoiceRecognition` for Web Speech API integration
+  - Component: `VoiceInput` with comprehensive field mapping
+  - Integrated into patient form with conditional rendering
+
 # Pending Integrations
 
 ## Doctor Registration Requirements
