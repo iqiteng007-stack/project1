@@ -124,7 +124,7 @@ export async function setupAuth(app: Express) {
 
   app.post("/api/signup", async (req, res) => {
     try {
-      const { email, password, firstName, lastName, role = "user", mobileNumber } = req.body;
+      const { email, password, firstName, lastName, role = "user", mobileNumber, bmdcRegistrationNumber } = req.body;
 
       if (!email || !password || !firstName || !lastName) {
         return res.status(400).json({ message: "All fields are required" });
@@ -139,6 +139,17 @@ export async function setupAuth(app: Express) {
       if (role === "doctor") {
         if (!mobileNumber) {
           return res.status(400).json({ message: "Mobile number is required for doctors" });
+        }
+        
+        // Validate BMDC Registration Number
+        const trimmedBmdcNumber = bmdcRegistrationNumber?.trim();
+        if (!trimmedBmdcNumber) {
+          return res.status(400).json({ message: "BMDC Registration Number is required for doctors" });
+        }
+        
+        // Basic format validation (alphanumeric with optional dashes)
+        if (!/^[A-Za-z0-9-]+$/.test(trimmedBmdcNumber)) {
+          return res.status(400).json({ message: "Invalid BMDC Registration Number format" });
         }
         
         // Extract digits only and validate format
@@ -175,6 +186,7 @@ export async function setupAuth(app: Express) {
         lastName,
         mobileNumber: formattedMobileNumber,
         mobileVerified: false,
+        bmdcRegistrationNumber: role === "doctor" ? bmdcRegistrationNumber?.trim() : null,
         role: role || "user",
         isActive: true,
         isApproved: false,

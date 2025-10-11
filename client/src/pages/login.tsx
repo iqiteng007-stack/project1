@@ -27,6 +27,7 @@ export default function Login() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
+  const [bmdcRegistrationNumber, setBmdcRegistrationNumber] = useState("");
   const [role, setRole] = useState("");
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -78,6 +79,15 @@ export default function Login() {
       return;
     }
 
+    if (role === "doctor" && !bmdcRegistrationNumber) {
+      toast({
+        variant: "destructive",
+        title: "BMDC Registration Number required",
+        description: "Doctors must provide their BMDC registration number",
+      });
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -90,6 +100,7 @@ export default function Login() {
         lastName,
         role,
         mobileNumber: fullMobileNumber,
+        bmdcRegistrationNumber: role === "doctor" ? bmdcRegistrationNumber : undefined,
       });
 
       toast({
@@ -105,6 +116,7 @@ export default function Login() {
       setFirstName("");
       setLastName("");
       setMobileNumber("");
+      setBmdcRegistrationNumber("");
       setRole("");
     } catch (error: any) {
       toast({
@@ -238,7 +250,10 @@ export default function Login() {
                     checked={role === "doctor"}
                     onCheckedChange={(checked: boolean) => {
                       setRole(checked ? "doctor" : "user");
-                      if (!checked) setMobileNumber("");
+                      if (!checked) {
+                        setMobileNumber("");
+                        setBmdcRegistrationNumber("");
+                      }
                     }}
                     data-testid="checkbox-doctor"
                   />
@@ -250,29 +265,47 @@ export default function Login() {
                   </Label>
                 </div>
                 {role === "doctor" && (
-                  <div className="space-y-2">
-                    <Label htmlFor="mobile-number">Mobile Number (Bangladesh)</Label>
-                    <div className="flex gap-2">
-                      <div className="flex items-center bg-secondary px-3 rounded-md border border-input">
-                        <span className="text-sm font-medium">+880</span>
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="mobile-number">Mobile Number (Bangladesh)</Label>
+                      <div className="flex gap-2">
+                        <div className="flex items-center bg-secondary px-3 rounded-md border border-input">
+                          <span className="text-sm font-medium">+880</span>
+                        </div>
+                        <Input
+                          id="mobile-number"
+                          type="tel"
+                          placeholder="1712345678"
+                          value={mobileNumber}
+                          onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, ''))}
+                          pattern="[0-9]{10}"
+                          maxLength={10}
+                          required
+                          data-testid="input-mobile-number"
+                          className="flex-1"
+                        />
                       </div>
-                      <Input
-                        id="mobile-number"
-                        type="tel"
-                        placeholder="1712345678"
-                        value={mobileNumber}
-                        onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, ''))}
-                        pattern="[0-9]{10}"
-                        maxLength={10}
-                        required
-                        data-testid="input-mobile-number"
-                        className="flex-1"
-                      />
+                      <p className="text-xs text-muted-foreground">
+                        Enter 10-digit mobile number without country code
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Enter 10-digit mobile number without country code
-                    </p>
-                  </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="bmdc-registration">BMDC Registration Number</Label>
+                      <Input
+                        id="bmdc-registration"
+                        type="text"
+                        placeholder="A-12345"
+                        value={bmdcRegistrationNumber}
+                        onChange={(e) => setBmdcRegistrationNumber(e.target.value.trim())}
+                        pattern="[A-Za-z0-9-]+"
+                        required
+                        data-testid="input-bmdc-registration"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Enter your Bangladesh Medical & Dental Council registration number
+                      </p>
+                    </div>
+                  </>
                 )}
                 <Button
                   type="submit"
