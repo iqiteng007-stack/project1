@@ -53,94 +53,51 @@ export default function Dashboard() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <Card 
-          className="cursor-pointer hover:shadow-lg transition-shadow"
+          className="cursor-pointer hover:shadow-xl transition-all duration-300 hover:scale-105 bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0"
           onClick={() => navigate('/patients')}
           data-testid="card-total-patients"
         >
-          <CardContent className="p-6">
+          <CardContent className="p-8">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Patients</p>
-                <p className="text-2xl font-bold" data-testid="stat-total-patients">
+                <p className="text-sm text-blue-100 mb-2 font-medium">Total Patients</p>
+                <p className="text-4xl font-bold mb-3" data-testid="stat-total-patients">
                   {statsLoading ? '...' : stats?.totalPatients || 0}
                 </p>
+                <p className="text-xs text-blue-100 flex items-center">
+                  <TrendingUp className="h-3 w-3 mr-1" />
+                  Active in system
+                </p>
               </div>
-              <div className="bg-primary/10 text-primary p-3 rounded-lg">
-                <Users className="h-6 w-6" />
+              <div className="bg-white/20 backdrop-blur-sm p-4 rounded-2xl">
+                <Users className="h-10 w-10" />
               </div>
             </div>
-            <p className="text-xs text-green-600 mt-2 flex items-center">
-              <TrendingUp className="h-3 w-3 mr-1" />
-              Active in system
-            </p>
           </CardContent>
         </Card>
 
         <Card 
-          className="cursor-pointer hover:shadow-lg transition-shadow"
-          onClick={() => {
-            const today = new Date().toISOString().split('T')[0];
-            navigate(`/patients?date=${today}`);
-          }}
-          data-testid="card-today-appointments"
+          className="cursor-pointer hover:shadow-xl transition-all duration-300 hover:scale-105 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white border-0"
+          onClick={() => navigate('/reports')}
+          data-testid="card-reports-generated"
         >
-          <CardContent className="p-6">
+          <CardContent className="p-8">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Today's Appointments</p>
-                <p className="text-2xl font-bold" data-testid="stat-today-appointments">
-                  {statsLoading ? '...' : stats?.todayAppointments || 0}
-                </p>
-              </div>
-              <div className="bg-blue-100 text-blue-600 p-3 rounded-lg">
-                <Calendar className="h-6 w-6" />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              Scheduled for today
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card 
-          className="cursor-pointer hover:shadow-lg transition-shadow"
-          onClick={() => navigate('/patients?status=critical')}
-          data-testid="card-critical-cases"
-        >
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Critical Cases</p>
-                <p className="text-2xl font-bold text-red-600" data-testid="stat-critical-cases">
-                  {statsLoading ? '...' : stats?.criticalCases || 0}
-                </p>
-              </div>
-              <div className="bg-red-100 text-red-600 p-3 rounded-lg">
-                <AlertTriangle className="h-6 w-6" />
-              </div>
-            </div>
-            <p className="text-xs text-red-600 mt-2">Requires immediate attention</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Reports Generated</p>
-                <p className="text-2xl font-bold" data-testid="stat-reports-generated">
+                <p className="text-sm text-emerald-100 mb-2 font-medium">Reports Generated</p>
+                <p className="text-4xl font-bold mb-3" data-testid="stat-reports-generated">
                   {statsLoading ? '...' : stats?.reportsGenerated || 0}
                 </p>
+                <p className="text-xs text-emerald-100">
+                  Total in system
+                </p>
               </div>
-              <div className="bg-green-100 text-green-600 p-3 rounded-lg">
-                <FileText className="h-6 w-6" />
+              <div className="bg-white/20 backdrop-blur-sm p-4 rounded-2xl">
+                <FileText className="h-10 w-10" />
               </div>
             </div>
-            <p className="text-xs text-green-600 mt-2">
-              Total in system
-            </p>
           </CardContent>
         </Card>
       </div>
@@ -176,8 +133,8 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="space-y-4">
-                {recentPatients?.patients?.length > 0 ? (
-                  recentPatients.patients.map((patient: any) => (
+                {(recentPatients?.patients?.length ?? 0) > 0 ? (
+                  recentPatients?.patients?.map((patient: any) => (
                     <div 
                       key={patient.id} 
                       className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary/50 transition-colors"
