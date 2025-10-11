@@ -65,15 +65,21 @@ const FIELD_MAPPINGS: Record<string, { field: string; example: string; type: str
   'previous mi': { field: 'previousMI', example: 'Previous MI: Yes/No', type: 'checkbox_single' },
   'pci': { field: 'previousPCI', example: 'PCI: Yes/No', type: 'checkbox_single' },
   'cabg': { field: 'previousCABG', example: 'CABG: Yes/No', type: 'checkbox_single' },
+  'hospital admission': { field: 'pastHospitalAdmission', example: 'Hospital admission: Yes/No', type: 'boolean' },
+  'past hospital admission': { field: 'pastHospitalAdmission', example: 'Past hospital admission: Yes/No', type: 'boolean' },
   
   // Comorbidities (checkboxes)
-  'comorbidity': { field: 'comorbidities', example: 'Comorbidity: CKD/COPD/Stroke', type: 'comorbidity' },
+  'comorbidity': { field: 'comorbidities', example: 'Comorbidity: CKD/COPD/CVD', type: 'comorbidity' },
   'ckd': { field: 'comorbidities', example: 'CKD: Yes', type: 'comorbidity_item', value: 'CKD' },
   'copd': { field: 'comorbidities', example: 'COPD: Yes', type: 'comorbidity_item', value: 'COPD' },
-  'stroke': { field: 'comorbidities', example: 'Stroke: Yes', type: 'comorbidity_item', value: 'Stroke' },
+  'cvd': { field: 'comorbidities', example: 'CVD: Yes', type: 'comorbidity_item', value: 'CVD' },
   'pvd': { field: 'comorbidities', example: 'PVD: Yes', type: 'comorbidity_item', value: 'PVD' },
   'thyroid': { field: 'comorbidities', example: 'Thyroid: Yes', type: 'comorbidity_item', value: 'Thyroid disorder' },
-  'rheumatologic': { field: 'comorbidities', example: 'Rheumatologic: Yes', type: 'comorbidity_item', value: 'Rheumatologic Diseases' },
+  'liver disease': { field: 'comorbidities', example: 'Liver disease: Yes', type: 'comorbidity_item', value: 'Liver Disease' },
+  'malignancy': { field: 'comorbidities', example: 'Malignancy: Yes', type: 'comorbidity_item', value: 'Malignancy' },
+  'ctd': { field: 'comorbidities', example: 'CTD: Yes', type: 'comorbidity_item', value: 'CTD' },
+  'dementia': { field: 'comorbidities', example: 'Dementia: Yes', type: 'comorbidity_item', value: 'Dementia' },
+  'hiv': { field: 'comorbidities', example: 'HIV: Yes', type: 'comorbidity_item', value: 'HIV' },
   
   // Clinical Examination
   'bmi': { field: 'bmi', example: 'BMI: 25.5', type: 'decimal' },
