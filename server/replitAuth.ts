@@ -124,13 +124,13 @@ export async function setupAuth(app: Express) {
 
   app.post("/api/signup", async (req, res) => {
     try {
-      const { email, password, firstName, lastName, role } = req.body;
+      const { email, password, firstName, lastName, role = "user" } = req.body;
 
-      if (!email || !password || !firstName || !lastName || !role) {
+      if (!email || !password || !firstName || !lastName) {
         return res.status(400).json({ message: "All fields are required" });
       }
 
-      if (!["doctor", "user"].includes(role)) {
+      if (role && !["doctor", "user"].includes(role)) {
         return res.status(400).json({ message: "Invalid role. Must be 'doctor' or 'user'" });
       }
 
@@ -146,7 +146,7 @@ export async function setupAuth(app: Express) {
         password: hashedPassword,
         firstName,
         lastName,
-        role,
+        role: role || "user",
         isActive: true,
         isApproved: false,
       });

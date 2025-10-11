@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Heart } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -25,7 +24,6 @@ export default function Login() {
   const [signupPassword, setSignupPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [role, setRole] = useState("");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,15 +55,6 @@ export default function Login() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!role) {
-      toast({
-        variant: "destructive",
-        title: "Role required",
-        description: "Please select your role (Doctor or Executive)",
-      });
-      return;
-    }
 
     setIsLoading(true);
 
@@ -75,7 +64,6 @@ export default function Login() {
         password: signupPassword,
         firstName,
         lastName,
-        role,
       });
 
       toast({
@@ -88,7 +76,6 @@ export default function Login() {
       setSignupPassword("");
       setFirstName("");
       setLastName("");
-      setRole("");
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -210,18 +197,6 @@ export default function Login() {
                     required
                     data-testid="input-signup-password"
                   />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="role">Role</Label>
-                  <Select value={role} onValueChange={setRole} required>
-                    <SelectTrigger id="role" data-testid="select-role">
-                      <SelectValue placeholder="Select your role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="doctor" data-testid="option-doctor">Doctor</SelectItem>
-                      <SelectItem value="user" data-testid="option-executive">Executive</SelectItem>
-                    </SelectContent>
-                  </Select>
                 </div>
                 <Button
                   type="submit"
