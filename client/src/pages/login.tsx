@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Footer } from "@/components/layout/footer";
@@ -231,17 +232,22 @@ export default function Login() {
                     data-testid="input-signup-password"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="role">Role</Label>
-                  <Select value={role} onValueChange={setRole} required>
-                    <SelectTrigger id="role" data-testid="select-role">
-                      <SelectValue placeholder="Select your role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="doctor" data-testid="option-doctor">Doctor</SelectItem>
-                      <SelectItem value="user" data-testid="option-executive">Executive</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="is-doctor"
+                    checked={role === "doctor"}
+                    onCheckedChange={(checked: boolean) => {
+                      setRole(checked ? "doctor" : "user");
+                      if (!checked) setMobileNumber("");
+                    }}
+                    data-testid="checkbox-doctor"
+                  />
+                  <Label 
+                    htmlFor="is-doctor" 
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  >
+                    I am a Doctor
+                  </Label>
                 </div>
                 {role === "doctor" && (
                   <div className="space-y-2">
