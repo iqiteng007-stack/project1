@@ -18,7 +18,7 @@ interface PatientFormSectionsProps {
   isViewMode?: boolean;
 }
 
-const comorbidityOptions = ["CKD", "COPD", "Stroke", "PVD", "Thyroid disorder", "Rheumatologic Diseases"];
+const comorbidityOptions = ["CKD", "COPD", "CVD", "PVD", "Thyroid disorder", "Liver Disease", "Malignancy", "CTD", "Dementia", "HIV"];
 const otherTobaccoOptions = ["Chewing", "Snuff", "Snus", "ENDs"];
 
 export function PatientFormSections({ form, isViewMode = false }: PatientFormSectionsProps) {
