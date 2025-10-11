@@ -12,24 +12,83 @@ interface VoiceInputProps {
   form: UseFormReturn<any>;
 }
 
-// Field mapping for voice commands - maps spoken field names to form field names
-const FIELD_MAPPINGS: Record<string, { field: string; example: string }> = {
-  'name': { field: 'name', example: 'Name: John Doe' },
-  'patient name': { field: 'name', example: 'Patient name: John Doe' },
-  'age': { field: 'age', example: 'Age: 45' },
-  'gender': { field: 'gender', example: 'Gender: Male/Female' },
-  'address': { field: 'address', example: 'Address: 123 Main St' },
-  'residence': { field: 'address', example: 'Residence: 123 Main St' },
-  'phone': { field: 'phone', example: 'Phone: 01700000000' },
-  'mobile': { field: 'phone', example: 'Mobile: 01700000000' },
-  'occupation': { field: 'occupation', example: 'Occupation: Teacher' },
-  'referred from': { field: 'referredFrom', example: 'Referred from: Doctor' },
-  'facilities': { field: 'facilities', example: 'Facilities: General Ward' },
-  'chief complaint': { field: 'otherComplaints', example: 'Chief complaint: Chest pain' },
-  'complaints': { field: 'otherComplaints', example: 'Complaints: Shortness of breath' },
-  'blood pressure': { field: 'systolicBP', example: 'Blood pressure: 120/80' },
-  'pulse': { field: 'pulse', example: 'Pulse: 72' },
-  'diagnosis': { field: 'diagnosis', example: 'Diagnosis: Hypertension' },
+// Comprehensive field mapping for voice commands
+const FIELD_MAPPINGS: Record<string, { field: string; example: string; type: string; value?: string }> = {
+  // Basic Information
+  'name': { field: 'name', example: 'Name: John Doe', type: 'text' },
+  'patient name': { field: 'name', example: 'Patient name: John Doe', type: 'text' },
+  'age': { field: 'age', example: 'Age: 45', type: 'number' },
+  'gender': { field: 'gender', example: 'Gender: Male/Female/Other', type: 'dropdown' },
+  'address': { field: 'address', example: 'Address: 123 Main St', type: 'text' },
+  'residence': { field: 'address', example: 'Residence: 123 Main St', type: 'text' },
+  'phone': { field: 'phone', example: 'Phone: 01700000000', type: 'text' },
+  'mobile': { field: 'phone', example: 'Mobile: 01700000000', type: 'text' },
+  'occupation': { field: 'occupation', example: 'Occupation: Teacher', type: 'text' },
+  'registration': { field: 'registrationNo', example: 'Registration: DMC-2024-001', type: 'text' },
+  'registration number': { field: 'registrationNo', example: 'Registration number: DMC-2024-001', type: 'text' },
+  
+  // Visit Information
+  'referred from': { field: 'referredFrom', example: 'Referred from: Doctor/Hospital/Others', type: 'dropdown' },
+  'facilities': { field: 'facilities', example: 'Facilities: General Ward', type: 'text' },
+  'visit day': { field: 'visitDay', example: 'Visit day: Sunday/Monday/Tuesday/Wednesday', type: 'dropdown' },
+  
+  // Clinical
+  'diagnosis': { field: 'diagnosis', example: 'Diagnosis: Hypertension', type: 'text' },
+  'blood pressure': { field: 'systolicBP', example: 'Blood pressure: 120/80', type: 'bp' },
+  'pulse': { field: 'pulse', example: 'Pulse: 72', type: 'number' },
+  'pulse rhythm': { field: 'pulseRhythm', example: 'Pulse rhythm: Regular/Irregular', type: 'dropdown' },
+  
+  // Complaints
+  'complaints': { field: 'otherComplaints', example: 'Complaints: Shortness of breath', type: 'text' },
+  'other complaints': { field: 'otherComplaints', example: 'Other complaints: Chest pain', type: 'text' },
+  'chief complaint': { field: 'chiefComplaints', example: 'Chief complaint: Chest Pain', type: 'checkbox' },
+  
+  // Risk Factors (Yes/No Radio buttons)
+  'hypertension': { field: 'hypertension', example: 'Hypertension: Yes/No', type: 'boolean' },
+  'diabetes': { field: 'diabetesMellitus', example: 'Diabetes: Yes/No', type: 'boolean' },
+  'diabetes mellitus': { field: 'diabetesMellitus', example: 'Diabetes mellitus: Yes/No', type: 'boolean' },
+  'dyslipidemia': { field: 'dyslipidemia', example: 'Dyslipidemia: Yes/No', type: 'boolean' },
+  'smoking': { field: 'smokingStatus', example: 'Smoking: Current/Former/Never', type: 'dropdown' },
+  'smoking status': { field: 'smokingStatus', example: 'Smoking status: Current/Former/Never', type: 'dropdown' },
+  'family history': { field: 'familyHistoryCAD', example: 'Family history: Yes/No', type: 'boolean' },
+  'rheumatic fever': { field: 'rheumaticFever', example: 'Rheumatic fever: Yes/No', type: 'boolean' },
+  'physical inactivity': { field: 'physicalInactivity', example: 'Physical inactivity: Yes/No', type: 'boolean' },
+  'consanguinity': { field: 'consanguinity', example: 'Consanguinity: Yes/No', type: 'boolean' },
+  'birth history': { field: 'birthHistory', example: 'Birth history: Term/Preterm/NICU', type: 'dropdown' },
+  'recurrent rti': { field: 'recurrentRTI', example: 'Recurrent RTI: Yes/No', type: 'boolean' },
+  'failure to thrive': { field: 'failureToThrive', example: 'Failure to thrive: Yes/No', type: 'boolean' },
+  'previous mi': { field: 'previousMI', example: 'Previous MI: Yes/No', type: 'checkbox_single' },
+  'pci': { field: 'previousPCI', example: 'PCI: Yes/No', type: 'checkbox_single' },
+  'cabg': { field: 'previousCABG', example: 'CABG: Yes/No', type: 'checkbox_single' },
+  
+  // Comorbidities (checkboxes)
+  'comorbidity': { field: 'comorbidities', example: 'Comorbidity: CKD/COPD/Stroke', type: 'comorbidity' },
+  'ckd': { field: 'comorbidities', example: 'CKD: Yes', type: 'comorbidity_item', value: 'CKD' },
+  'copd': { field: 'comorbidities', example: 'COPD: Yes', type: 'comorbidity_item', value: 'COPD' },
+  'stroke': { field: 'comorbidities', example: 'Stroke: Yes', type: 'comorbidity_item', value: 'Stroke' },
+  'pvd': { field: 'comorbidities', example: 'PVD: Yes', type: 'comorbidity_item', value: 'PVD' },
+  'thyroid': { field: 'comorbidities', example: 'Thyroid: Yes', type: 'comorbidity_item', value: 'Thyroid disorder' },
+  'rheumatologic': { field: 'comorbidities', example: 'Rheumatologic: Yes', type: 'comorbidity_item', value: 'Rheumatologic Diseases' },
+  
+  // Clinical Examination
+  'bmi': { field: 'bmi', example: 'BMI: 25.5', type: 'decimal' },
+  'spo2': { field: 'spo2WithO2', example: 'SPO2: 98', type: 'number' },
+  'anemia': { field: 'anemia', example: 'Anemia: Present/Absent', type: 'present_absent' },
+  'cyanosis': { field: 'cyanosis', example: 'Cyanosis: Present/Absent', type: 'present_absent' },
+  'clubbing': { field: 'clubbing', example: 'Clubbing: Present/Absent', type: 'present_absent' },
+  'edema': { field: 'edema', example: 'Edema: Present/Absent', type: 'present_absent' },
+  'symptom duration': { field: 'symptomDuration', example: 'Symptom duration: 2 weeks', type: 'text' },
+  'duration': { field: 'symptomDuration', example: 'Duration: 3 months', type: 'text' },
+  
+  // Lab Values
+  'hemoglobin': { field: 'hemoglobin', example: 'Hemoglobin: 12.5', type: 'decimal' },
+  'hematocrit': { field: 'hematocrit', example: 'Hematocrit: 40.5', type: 'decimal' },
+  'platelet': { field: 'plateletCount', example: 'Platelet: 250000', type: 'number' },
+  
+  // Findings
+  'ecg': { field: 'ecgFindings', example: 'ECG: Normal sinus rhythm', type: 'text' },
+  'lung findings': { field: 'lungBaseFindings', example: 'Lung findings: Clear', type: 'text' },
+  'precordium': { field: 'precordiumFindings', example: 'Precordium: Normal S1 S2', type: 'text' },
 };
 
 export function VoiceInput({ form }: VoiceInputProps) {
@@ -66,15 +125,16 @@ export function VoiceInput({ form }: VoiceInputProps) {
       ];
 
       for (const pattern of patterns) {
-        const match = lowerText.match(pattern);
+        const match = text.match(pattern); // Use original text to preserve casing
         if (match && match[1]) {
           let value = match[1].trim();
+          const lowerValue = value.toLowerCase();
           
-          // Special handling for specific fields
-          if (mapping.field === 'age') {
-            const ageMatch = value.match(/(\d+)/);
-            if (ageMatch) {
-              value = ageMatch[1];
+          // Handle different field types
+          if (mapping.type === 'number') {
+            const numMatch = value.match(/(\d+)/);
+            if (numMatch) {
+              value = numMatch[1];
               form.setValue(mapping.field, parseInt(value));
               toast({
                 title: 'Field Updated',
@@ -82,20 +142,143 @@ export function VoiceInput({ form }: VoiceInputProps) {
               });
               return;
             }
-          } else if (mapping.field === 'gender') {
-            if (value.includes('male') && !value.includes('female')) {
-              form.setValue(mapping.field, 'M');
-            } else if (value.includes('female')) {
-              form.setValue(mapping.field, 'F');
-            } else if (value.includes('other')) {
-              form.setValue(mapping.field, 'O');
+          } else if (mapping.type === 'boolean') {
+            // Radio buttons (Yes/No)
+            const isYes = lowerValue.includes('yes') || lowerValue.includes('positive') || lowerValue.includes('true');
+            const isNo = lowerValue.includes('no') || lowerValue.includes('negative') || lowerValue.includes('false');
+            
+            if (isYes) {
+              form.setValue(mapping.field, true);
+              toast({
+                title: 'Field Updated',
+                description: `${keyword.charAt(0).toUpperCase() + keyword.slice(1)}: Yes`,
+              });
+              return;
+            } else if (isNo) {
+              form.setValue(mapping.field, false);
+              toast({
+                title: 'Field Updated',
+                description: `${keyword.charAt(0).toUpperCase() + keyword.slice(1)}: No`,
+              });
+              return;
             }
-            toast({
-              title: 'Field Updated',
-              description: `Gender set`,
-            });
+          } else if (mapping.type === 'decimal') {
+            // Handle decimal numbers (BMI, hemoglobin, etc.)
+            const decimalMatch = value.match(/(\d+\.?\d*)/);
+            if (decimalMatch) {
+              value = decimalMatch[1];
+              form.setValue(mapping.field, parseFloat(value));
+              toast({
+                title: 'Field Updated',
+                description: `${keyword.charAt(0).toUpperCase() + keyword.slice(1)}: ${value}`,
+              });
+              return;
+            }
+          } else if (mapping.type === 'checkbox_single') {
+            // Single checkbox fields (previousMI, previousPCI, previousCABG)
+            const isChecked = lowerValue.includes('yes') || lowerValue.includes('positive') || lowerValue.includes('true');
+            if (isChecked) {
+              form.setValue(mapping.field, true);
+              toast({
+                title: 'Field Updated',
+                description: `${keyword.charAt(0).toUpperCase() + keyword.slice(1)}: Yes`,
+              });
+              return;
+            }
+          } else if (mapping.type === 'comorbidity') {
+            // Handle adding multiple comorbidities to array
+            const comorbidityMap: Record<string, string> = {
+              'ckd': 'CKD',
+              'copd': 'COPD',
+              'stroke': 'Stroke',
+              'pvd': 'PVD',
+              'thyroid': 'Thyroid disorder',
+              'rheumatologic': 'Rheumatologic Diseases',
+              'rheumatologic diseases': 'Rheumatologic Diseases',
+            };
+            
+            const currentComorbidities = form.getValues('comorbidities') || [];
+            let added = false;
+            
+            for (const [key, comorbidity] of Object.entries(comorbidityMap)) {
+              if (lowerValue.includes(key)) {
+                if (!currentComorbidities.includes(comorbidity)) {
+                  currentComorbidities.push(comorbidity);
+                  added = true;
+                }
+              }
+            }
+            
+            if (added) {
+              form.setValue('comorbidities', currentComorbidities);
+              toast({
+                title: 'Comorbidities Added',
+                description: `Added ${currentComorbidities.length} comorbidities`,
+              });
+            }
             return;
-          } else if (mapping.field === 'systolicBP' && value.includes('/')) {
+          } else if (mapping.type === 'comorbidity_item') {
+            // Handle adding individual comorbidities to array
+            const isAdding = lowerValue.includes('yes') || lowerValue.includes('positive') || lowerValue.includes('present');
+            if (isAdding && mapping.value) {
+              const currentComorbidities = form.getValues('comorbidities') || [];
+              if (!currentComorbidities.includes(mapping.value)) {
+                form.setValue('comorbidities', [...currentComorbidities, mapping.value]);
+                toast({
+                  title: 'Comorbidity Added',
+                  description: mapping.value,
+                });
+              }
+              return;
+            }
+          } else if (mapping.type === 'present_absent') {
+            // Handle present/absent dropdown fields (anemia, cyanosis, clubbing, edema)
+            const isPresent = lowerValue.includes('present') || lowerValue.includes('yes') || lowerValue.includes('positive');
+            const isAbsent = lowerValue.includes('absent') || lowerValue.includes('no') || lowerValue.includes('negative');
+            
+            if (isPresent) {
+              form.setValue(mapping.field, true);
+              toast({
+                title: 'Field Updated',
+                description: `${keyword.charAt(0).toUpperCase() + keyword.slice(1)}: Present`,
+              });
+              return;
+            } else if (isAbsent) {
+              form.setValue(mapping.field, false);
+              toast({
+                title: 'Field Updated',
+                description: `${keyword.charAt(0).toUpperCase() + keyword.slice(1)}: Absent`,
+              });
+              return;
+            }
+          } else if (mapping.type === 'checkbox') {
+            // Chief complaints - handle adding to array
+            const complaintMappings: Record<string, string> = {
+              'chest pain': 'Chest Pain',
+              'dyspnoea': 'Dyspnoea',
+              'dyspnea': 'Dyspnoea',
+              'breathless': 'Dyspnoea',
+              'shortness of breath': 'Dyspnoea',
+              'palpitations': 'Palpitations',
+              'palpitation': 'Palpitations',
+              'syncope': 'Syncope',
+              'fainting': 'Syncope',
+            };
+            
+            for (const [key, complaint] of Object.entries(complaintMappings)) {
+              if (value.toLowerCase().includes(key)) {
+                const currentComplaints = form.getValues('chiefComplaints') || [];
+                if (!currentComplaints.includes(complaint)) {
+                  form.setValue('chiefComplaints', [...currentComplaints, complaint]);
+                  toast({
+                    title: 'Complaint Added',
+                    description: complaint,
+                  });
+                }
+                return;
+              }
+            }
+          } else if (mapping.type === 'bp' && lowerValue.includes('/')) {
             // Handle blood pressure like "120/80"
             const [systolic, diastolic] = value.split('/').map(v => parseInt(v.trim()));
             if (!isNaN(systolic)) form.setValue('systolicBP', systolic);
@@ -105,21 +288,78 @@ export function VoiceInput({ form }: VoiceInputProps) {
               description: `Blood Pressure: ${systolic}/${diastolic}`,
             });
             return;
-          } else if (mapping.field === 'referredFrom') {
-            // Map to dropdown values
-            if (value.includes('doctor')) {
-              form.setValue(mapping.field, 'Doctor');
-            } else if (value.includes('hospital')) {
-              form.setValue(mapping.field, 'Hospital');
-            } else {
-              form.setValue(mapping.field, 'Others');
+          } else if (mapping.type === 'dropdown') {
+            // Handle various dropdown options
+            if (mapping.field === 'gender') {
+              if (lowerValue.includes('male') && !lowerValue.includes('female')) {
+                form.setValue(mapping.field, 'M');
+                toast({ title: 'Field Updated', description: 'Gender: Male' });
+              } else if (lowerValue.includes('female')) {
+                form.setValue(mapping.field, 'F');
+                toast({ title: 'Field Updated', description: 'Gender: Female' });
+              } else if (lowerValue.includes('other')) {
+                form.setValue(mapping.field, 'O');
+                toast({ title: 'Field Updated', description: 'Gender: Other' });
+              }
+              return;
+            } else if (mapping.field === 'referredFrom') {
+              if (lowerValue.includes('doctor')) {
+                form.setValue(mapping.field, 'Doctor');
+                toast({ title: 'Field Updated', description: 'Referred from: Doctor' });
+              } else if (lowerValue.includes('hospital')) {
+                form.setValue(mapping.field, 'Hospital');
+                toast({ title: 'Field Updated', description: 'Referred from: Hospital' });
+              } else if (lowerValue.includes('other')) {
+                form.setValue(mapping.field, 'Others');
+                toast({ title: 'Field Updated', description: 'Referred from: Others' });
+              }
+              return;
+            } else if (mapping.field === 'smokingStatus') {
+              if (lowerValue.includes('current')) {
+                form.setValue(mapping.field, 'current');
+                toast({ title: 'Field Updated', description: 'Smoking: Current' });
+              } else if (lowerValue.includes('former') || lowerValue.includes('ex')) {
+                form.setValue(mapping.field, 'former');
+                toast({ title: 'Field Updated', description: 'Smoking: Former' });
+              } else if (lowerValue.includes('never') || lowerValue.includes('non')) {
+                form.setValue(mapping.field, 'never');
+                toast({ title: 'Field Updated', description: 'Smoking: Never' });
+              }
+              return;
+            } else if (mapping.field === 'visitDay') {
+              const days = ['sunday', 'monday', 'tuesday', 'wednesday'];
+              for (const day of days) {
+                if (lowerValue.includes(day)) {
+                  const capitalizedDay = day.charAt(0).toUpperCase() + day.slice(1);
+                  form.setValue(mapping.field, capitalizedDay);
+                  toast({ title: 'Field Updated', description: `Visit Day: ${capitalizedDay}` });
+                  return;
+                }
+              }
+            } else if (mapping.field === 'birthHistory') {
+              if (lowerValue.includes('term') && !lowerValue.includes('preterm')) {
+                form.setValue(mapping.field, 'term');
+                toast({ title: 'Field Updated', description: 'Birth History: Term' });
+              } else if (lowerValue.includes('preterm') || lowerValue.includes('pre-term')) {
+                form.setValue(mapping.field, 'preterm');
+                toast({ title: 'Field Updated', description: 'Birth History: Preterm' });
+              } else if (lowerValue.includes('nicu')) {
+                form.setValue(mapping.field, 'nicu');
+                toast({ title: 'Field Updated', description: 'Birth History: NICU' });
+              }
+              return;
+            } else if (mapping.field === 'pulseRhythm') {
+              if (lowerValue.includes('regular')) {
+                form.setValue(mapping.field, 'regular');
+                toast({ title: 'Field Updated', description: 'Pulse Rhythm: Regular' });
+              } else if (lowerValue.includes('irregular')) {
+                form.setValue(mapping.field, 'irregular');
+                toast({ title: 'Field Updated', description: 'Pulse Rhythm: Irregular' });
+              }
+              return;
             }
-            toast({
-              title: 'Field Updated',
-              description: `Referred from: ${form.getValues(mapping.field)}`,
-            });
-            return;
           } else {
+            // Default handler for text fields and any unmapped types
             form.setValue(mapping.field, value);
             toast({
               title: 'Field Updated',
@@ -135,7 +375,7 @@ export function VoiceInput({ form }: VoiceInputProps) {
     if (lowerText) {
       toast({
         title: 'Voice Captured',
-        description: `Said: "${text}". Try: "Name: John Doe" or "Age: 45"`,
+        description: `Said: "${text}". Try: "Hypertension: Yes" or "Gender: Male"`,
         duration: 3000,
       });
     }
@@ -238,14 +478,31 @@ export function VoiceInput({ form }: VoiceInputProps) {
         )}
 
         {!isListening && !transcript && (
-          <div className="mt-3 text-xs text-muted-foreground space-y-1">
-            <p className="font-medium">💡 How to use voice input:</p>
-            <ul className="list-disc list-inside space-y-0.5 ml-2">
-              <li>Click "Start Voice Input"</li>
-              <li>Speak clearly: "Name: John Doe"</li>
-              <li>Or say: "Age: 45", "Gender: Male"</li>
-              <li>Form fields will auto-fill</li>
-            </ul>
+          <div className="mt-3 text-xs text-muted-foreground space-y-2">
+            <p className="font-medium">💡 Voice Commands Examples:</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-1 ml-2">
+              <ul className="list-disc list-inside space-y-0.5">
+                <li><strong>Name:</strong> John Doe</li>
+                <li><strong>Age:</strong> 45</li>
+                <li><strong>Gender:</strong> Male/Female</li>
+                <li><strong>Mobile:</strong> 01700000000</li>
+                <li><strong>Diagnosis:</strong> Hypertension</li>
+              </ul>
+              <ul className="list-disc list-inside space-y-0.5">
+                <li><strong>Blood pressure:</strong> 120/80</li>
+                <li><strong>Pulse:</strong> 72</li>
+                <li><strong>BMI:</strong> 25.5</li>
+                <li><strong>SPO2:</strong> 98</li>
+                <li><strong>Smoking:</strong> Never</li>
+              </ul>
+              <ul className="list-disc list-inside space-y-0.5">
+                <li><strong>Hypertension:</strong> Yes/No</li>
+                <li><strong>Diabetes:</strong> Yes/No</li>
+                <li><strong>Anemia:</strong> Present/Absent</li>
+                <li><strong>CKD:</strong> Yes</li>
+                <li><strong>Chief complaint:</strong> Chest Pain</li>
+              </ul>
+            </div>
           </div>
         )}
       </CardContent>
