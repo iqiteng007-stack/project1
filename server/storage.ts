@@ -3,6 +3,7 @@ import {
   patients,
   reports,
   activityLogs,
+  passwordResetTokens,
   type User,
   type UpsertUser,
   type Patient,
@@ -11,6 +12,8 @@ import {
   type InsertReport,
   type ActivityLog,
   type InsertActivityLog,
+  type PasswordResetToken,
+  type InsertPasswordResetToken,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, like, and, desc, sql, count } from "drizzle-orm";
@@ -24,6 +27,13 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   approveUser(id: string): Promise<User>;
   toggleUserActive(id: string, isActive: boolean): Promise<User>;
+  updateUserPassword(userId: string, newPassword: string): Promise<User>;
+  
+  // Password reset operations
+  createPasswordResetToken(tokenData: InsertPasswordResetToken): Promise<PasswordResetToken>;
+  getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined>;
+  deletePasswordResetToken(token: string): Promise<void>;
+  deleteExpiredTokens(): Promise<void>;
   
   // Patient operations
   createPatient(patient: InsertPatient): Promise<Patient>;
@@ -103,6 +113,44 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return user;
+  }
+
+  async updateUserPassword(userId: string, newPassword: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ password: newPassword, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  // Password reset operations
+  async createPasswordResetToken(tokenData: InsertPasswordResetToken): Promise<PasswordResetToken> {
+    const [token] = await db
+      .insert(passwordResetTokens)
+      .values(tokenData)
+      .returning();
+    return token;
+  }
+
+  async getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined> {
+    const [resetToken] = await db
+      .select()
+      .from(passwordResetTokens)
+      .where(eq(passwordResetTokens.token, token));
+    return resetToken;
+  }
+
+  async deletePasswordResetToken(token: string): Promise<void> {
+    await db
+      .delete(passwordResetTokens)
+      .where(eq(passwordResetTokens.token, token));
+  }
+
+  async deleteExpiredTokens(): Promise<void> {
+    await db
+      .delete(passwordResetTokens)
+      .where(sql`${passwordResetTokens.expiresAt} < NOW()`);
   }
 
   // Patient operations
