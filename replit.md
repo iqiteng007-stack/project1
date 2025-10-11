@@ -56,7 +56,7 @@ Preferred communication style: Simple, everyday language.
   - Cannot be bypassed through API manipulation - server-side validation on all endpoints
 
 ## Key Data Models
-- **Users**: Role-based user management with profile information
+- **Users**: Role-based user management with profile information, mobile number verification for doctors, and BMDC registration number tracking
 - **Patients**: Comprehensive patient records with medical history, risk factors, and clinical data
 - **Reports**: Generated reports and analytics
 - **Sessions**: Secure session storage for authentication
@@ -99,9 +99,21 @@ Preferred communication style: Simple, everyday language.
 
 # Pending Integrations
 
-## SMS/OTP Verification
-- **Status**: Not configured
-- **Purpose**: Mobile number verification for doctor signups
-- **Provider**: Twilio (dismissed by user)
-- **Next Steps**: User needs to provide Twilio credentials (Account SID, Auth Token, Phone Number) or choose alternative SMS provider
-- **Database Schema**: Mobile number fields (mobileNumber, mobileVerified) already added to users table
+## Doctor Registration Requirements
+- **Mobile Number Verification**:
+  - Status: Schema implemented, verification pending
+  - Format: E.164 format (+880 + 10 digits)
+  - Validation: Server-side normalization and validation
+  - Storage: Stored with mobileVerified flag
+  - SMS Provider: Twilio (not configured - awaiting credentials)
+  
+- **BMDC Registration Number**:
+  - Status: Fully implemented
+  - Purpose: Track Bangladesh Medical & Dental Council registration for doctors
+  - Validation: 
+    - Required field for doctor signups
+    - Server-side: Trims whitespace, validates alphanumeric with dashes pattern
+    - Client-side: Real-time trimming, HTML pattern validation
+    - Format: Alphanumeric with optional dashes (e.g., A-12345)
+  - Security: Cannot be bypassed with whitespace or invalid characters
+  - Storage: Stored in users.bmdc_registration_number column
