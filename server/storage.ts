@@ -31,7 +31,7 @@ export interface IStorage {
   getPatientByRegistrationNo(regNo: string): Promise<Patient | undefined>;
   updatePatient(id: string, patient: Partial<InsertPatient>): Promise<Patient>;
   deletePatient(id: string): Promise<void>;
-  searchPatients(query: string, filters?: any, limit?: number, offset?: number): Promise<{ patients: Patient[], total: number }>;
+  searchPatients(query: string, filters?: any, limit?: number, offset?: number, userId?: string, userRole?: string): Promise<{ patients: Patient[], total: number }>;
   
   // Report operations
   createReport(report: InsertReport): Promise<Report>;
@@ -44,8 +44,8 @@ export interface IStorage {
   getPatientActivityLogs(patientId: string): Promise<ActivityLog[]>;
   
   // Statistics
-  getDashboardStats(): Promise<any>;
-  getDiagnosisStats(dateRange?: { from: Date, to: Date }): Promise<any>;
+  getDashboardStats(userId?: string, userRole?: string): Promise<any>;
+  getDiagnosisStats(dateRange?: { from: Date, to: Date }, userId?: string, userRole?: string): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -152,9 +152,17 @@ export class DatabaseStorage implements IStorage {
     query: string, 
     filters: any = {}, 
     limit: number = 10, 
-    offset: number = 0
+    offset: number = 0,
+    userId?: string,
+    userRole?: string
   ): Promise<{ patients: Patient[], total: number }> {
     let whereConditions = [];
+
+    // Data isolation: doctors can only see their own patients
+    if (userRole === 'doctor' && userId) {
+      whereConditions.push(eq(patients.createdBy, userId));
+    }
+    // Super admin and executives see all patients (no additional filter)
 
     if (query) {
       whereConditions.push(
@@ -253,24 +261,43 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Statistics
-  async getDashboardStats(): Promise<any> {
+  async getDashboardStats(userId?: string, userRole?: string): Promise<any> {
+    // Build where clause for data isolation
+    let userFilter = undefined;
+    let reportFilter = undefined;
+    
+    if (userRole === 'doctor' && userId) {
+      userFilter = eq(patients.createdBy, userId);
+      reportFilter = eq(reports.generatedBy, userId);
+    }
+
     const [totalPatients] = await db
       .select({ count: count() })
-      .from(patients);
+      .from(patients)
+      .where(userFilter);
 
     const [todayAppointments] = await db
       .select({ count: count() })
       .from(patients)
-      .where(sql`DATE(${patients.visitDate}) = CURRENT_DATE`);
+      .where(
+        userFilter 
+          ? and(userFilter, sql`DATE(${patients.visitDate}) = CURRENT_DATE`)
+          : sql`DATE(${patients.visitDate}) = CURRENT_DATE`
+      );
 
     const [criticalCases] = await db
       .select({ count: count() })
       .from(patients)
-      .where(eq(patients.status, 'critical'));
+      .where(
+        userFilter
+          ? and(userFilter, eq(patients.status, 'critical'))
+          : eq(patients.status, 'critical')
+      );
 
     const [totalReports] = await db
       .select({ count: count() })
-      .from(reports);
+      .from(reports)
+      .where(reportFilter);
 
     return {
       totalPatients: totalPatients.count,
@@ -280,14 +307,24 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getDiagnosisStats(dateRange?: { from: Date, to: Date }): Promise<any> {
-    let whereClause = undefined;
+  async getDiagnosisStats(dateRange?: { from: Date, to: Date }, userId?: string, userRole?: string): Promise<any> {
+    let whereConditions = [];
+
+    // Data isolation: doctors can only see their own patients' stats
+    if (userRole === 'doctor' && userId) {
+      whereConditions.push(eq(patients.createdBy, userId));
+    }
+
     if (dateRange) {
-      whereClause = and(
-        sql`${patients.visitDate} >= ${dateRange.from}`,
-        sql`${patients.visitDate} <= ${dateRange.to}`
+      whereConditions.push(
+        and(
+          sql`${patients.visitDate} >= ${dateRange.from}`,
+          sql`${patients.visitDate} <= ${dateRange.to}`
+        )
       );
     }
+
+    const whereClause = whereConditions.length > 0 ? and(...whereConditions) : undefined;
 
     // Get most common diagnoses
     const diagnosisStats = await db

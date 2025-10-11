@@ -90,7 +90,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dateTo: dateTo as string
       };
 
-      const result = await storage.searchPatients(q as string, filters, limitNum, offset);
+      // Pass user ID and role for data isolation
+      const result = await storage.searchPatients(
+        q as string, 
+        filters, 
+        limitNum, 
+        offset,
+        userId,
+        user.role
+      );
       
       res.json({
         patients: result.patients,
@@ -110,6 +118,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const patient = await storage.getPatient(req.params.id);
       if (!patient) {
         return res.status(404).json({ message: "Patient not found" });
+      }
+      
+      // Data isolation: doctors can only view their own patients
+      if (user.role === 'doctor' && patient.createdBy !== user.id) {
+        return res.status(403).json({ message: "You don't have permission to view this patient" });
       }
       
       // Log activity
@@ -132,9 +145,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.id;
       const user = req.user;
       
-      // All authenticated users (Executive, Doctor, Super Admin) can edit patients
       if (!user) {
         return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      // Check if patient exists
+      const existingPatient = await storage.getPatient(req.params.id);
+      if (!existingPatient) {
+        return res.status(404).json({ message: "Patient not found" });
+      }
+
+      // Data isolation: doctors can only edit their own patients
+      if (user.role === 'doctor' && existingPatient.createdBy !== userId) {
+        return res.status(403).json({ message: "You don't have permission to edit this patient" });
       }
 
       const validatedData = insertPatientSchema.partial().parse({
@@ -171,6 +194,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Insufficient permissions" });
       }
 
+      // Check if patient exists
+      const existingPatient = await storage.getPatient(req.params.id);
+      if (!existingPatient) {
+        return res.status(404).json({ message: "Patient not found" });
+      }
+
+      // Data isolation: doctors can only delete their own patients
+      if (user.role === 'doctor' && existingPatient.createdBy !== userId) {
+        return res.status(403).json({ message: "You don't have permission to delete this patient" });
+      }
+
       await storage.deletePatient(req.params.id);
       res.json({ message: "Patient deleted successfully" });
     } catch (error) {
@@ -181,6 +215,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/patients/:id/activity-logs', isAuthenticated, async (req: any, res) => {
     try {
+      const user = req.user;
+      
+      // Check if patient exists and verify permissions
+      const patient = await storage.getPatient(req.params.id);
+      if (!patient) {
+        return res.status(404).json({ message: "Patient not found" });
+      }
+      
+      // Data isolation: doctors can only view activity logs for their own patients
+      if (user.role === 'doctor' && patient.createdBy !== user.id) {
+        return res.status(403).json({ message: "You don't have permission to view this patient's activity logs" });
+      }
+      
       const logs = await storage.getPatientActivityLogs(req.params.id);
       res.json(logs);
     } catch (error) {
@@ -192,7 +239,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Dashboard/Statistics routes
   app.get('/api/dashboard/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const stats = await storage.getDashboardStats();
+      const user = req.user;
+      const stats = await storage.getDashboardStats(user.id, user.role);
       res.json(stats);
     } catch (error) {
       console.error("Error fetching dashboard stats:", error);
@@ -202,13 +250,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/dashboard/diagnosis-stats', isAuthenticated, async (req: any, res) => {
     try {
+      const user = req.user;
       const { from, to } = req.query;
       let dateRange;
       if (from && to) {
         dateRange = { from: new Date(from as string), to: new Date(to as string) };
       }
       
-      const stats = await storage.getDiagnosisStats(dateRange);
+      const stats = await storage.getDiagnosisStats(dateRange, user.id, user.role);
       res.json(stats);
     } catch (error) {
       console.error("Error fetching diagnosis stats:", error);
