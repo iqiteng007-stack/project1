@@ -15,6 +15,11 @@ Preferred communication style: Simple, everyday language.
 - **State Management**: TanStack Query (React Query) for server state management
 - **Routing**: Wouter for client-side routing
 - **Forms**: React Hook Form with Zod validation
+- **Responsive Design**: 
+  - Mobile-first approach with Tailwind breakpoints (sm, md, lg)
+  - Sidebar hidden on mobile (<768px) with hamburger menu using Sheet component
+  - Responsive padding, button layouts, and text sizing across all pages
+  - All action buttons remain accessible on mobile devices
 
 ## Backend Architecture
 - **Runtime**: Node.js with Express framework
