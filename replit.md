@@ -107,23 +107,53 @@ Preferred communication style: Simple, everyday language.
 ## Voice Recognition for Patient Forms
 - **Status**: Fully implemented using Web Speech API
 - **Browser Support**: Chrome, Edge, Safari (requires browser with Web Speech API support)
-- **Functionality**:
-  - Voice-to-text automatic form filling
-  - Real-time speech recognition with visual feedback
-  - Intelligent field mapping for medical terminology
-  - Support for common medical fields: name, age, gender, diagnosis, blood pressure, etc.
-  - Special handling for dropdown fields (gender, referred from)
-  - Voice commands like "Name: John Doe", "Age: 45", "Diagnosis: Hypertension"
+- **Comprehensive Field Support**:
+  - **Text Fields**: Name, address/residence, phone/mobile, occupation, registration number, diagnosis, complaints, symptom duration, ECG findings, lung findings, precordium findings
+  - **Numeric Fields**: Age, pulse, SPO2, hemoglobin, hematocrit, platelet count
+  - **Decimal Fields**: BMI, hemoglobin, hematocrit
+  - **Blood Pressure**: Special "120/80" format parsing for systolic/diastolic
+  - **Yes/No Radio Buttons**: Hypertension, diabetes mellitus, dyslipidemia, family history CAD, rheumatic fever, physical inactivity, consanguinity, recurrent RTI, failure to thrive
+  - **Single Checkboxes**: Previous MI, PCI, CABG
+  - **Checkbox Arrays**: Chief complaints (Chest Pain, Dyspnoea, Palpitations, Syncope)
+  - **Comorbidity Arrays**: CKD, COPD, Stroke, PVD, Thyroid disorder, Rheumatologic Diseases
+  - **Present/Absent Dropdowns**: Anemia, cyanosis, clubbing, edema
+  - **Multi-option Dropdowns**: 
+    - Gender (Male/Female/Other)
+    - Referred from (Doctor/Hospital/Others)
+    - Smoking status (Current/Former/Never)
+    - Visit day (Sunday/Monday/Tuesday/Wednesday)
+    - Birth history (Term/Preterm/NICU)
+    - Pulse rhythm (Regular/Irregular)
+- **Voice Command Examples**:
+  - "Name: John Doe" → fills name field
+  - "Age: 45" → fills age field
+  - "Gender: Male" → sets gender to M
+  - "Blood pressure: 120/80" → fills both BP fields
+  - "Hypertension: Yes" → sets hypertension radio to Yes
+  - "Diabetes: No" → sets diabetes radio to No
+  - "Chief complaint: Chest Pain" → adds to complaints array
+  - "CKD: Yes" → adds CKD to comorbidities array
+  - "Comorbidity: CKD COPD Stroke" → adds multiple comorbidities
+  - "Anemia: Present" → sets anemia to present
+  - "Smoking: Never" → sets smoking status dropdown
+- **Smart Features**:
+  - Case-insensitive command recognition
+  - Original text casing preserved in form fields
+  - Duplicate prevention for array fields
+  - Multiple formats: "Field: Value" or "Field is Value"
+  - Automatic number extraction from voice input
+  - Toast notifications confirm each field update
 - **Privacy**: Processes locally in browser, no external API calls
 - **UI/UX**: 
-  - Microphone button with visual status indicators
-  - Live transcript display
+  - Microphone button with visual status indicators (red pulsing when listening)
+  - Live transcript display showing recognized speech
   - Toast notifications for field updates
-  - Helpful usage instructions
+  - Comprehensive help instructions with examples
   - Only available during patient creation or editing
 - **Implementation**:
-  - Custom hook: `useVoiceRecognition` for Web Speech API integration
-  - Component: `VoiceInput` with comprehensive field mapping
+  - Custom hook: `useVoiceRecognition` wraps Web Speech API
+  - Component: `VoiceInput` with 50+ field mappings
+  - Type-safe field handlers for all data types
   - Integrated into patient form with conditional rendering
 
 # Pending Integrations
