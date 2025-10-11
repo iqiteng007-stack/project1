@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Lock, AlertCircle, CheckCircle } from "lucide-react";
 
 export default function ResetPassword() {
-  const [, navigate] = useNavigate();
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const [token, setToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -45,15 +44,15 @@ export default function ResetPassword() {
     setIsLoading(true);
 
     try {
-      const response = await apiRequest("POST", "/api/auth/reset-password", {
+      const data: any = await apiRequest("POST", "/api/auth/reset-password", {
         token,
         newPassword
       });
 
-      if (response.success) {
+      if (data.success) {
         setSuccess(true);
         setTimeout(() => {
-          navigate("/login");
+          setLocation("/login");
         }, 3000);
       }
     } catch (err: any) {
@@ -130,7 +129,7 @@ export default function ResetPassword() {
               <div className="text-center">
                 <Button
                   variant="link"
-                  onClick={() => navigate("/login")}
+                  onClick={() => setLocation("/login")}
                   data-testid="button-back-to-login"
                 >
                   Back to Login
@@ -147,7 +146,7 @@ export default function ResetPassword() {
               </Alert>
 
               <Button
-                onClick={() => navigate("/login")}
+                onClick={() => setLocation("/login")}
                 className="w-full"
                 data-testid="button-go-to-login"
               >

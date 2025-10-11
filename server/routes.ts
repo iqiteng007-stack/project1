@@ -26,7 +26,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Password reset routes
+  // Password reset routes (user-facing - does NOT return reset link for security)
   app.post('/api/auth/forgot-password', async (req, res) => {
     try {
       const { email } = req.body;
@@ -37,10 +37,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const user = await storage.getUserByEmail(email);
       
-      // Always return success to prevent email enumeration
+      // Always return generic success message to prevent email enumeration
+      // Never return the reset token to unauthenticated users
       if (!user) {
         return res.json({ 
-          message: "If an account exists with this email, a password reset link will be provided.",
+          message: "If an account exists with this email, please contact your administrator for password reset assistance.",
           success: true 
         });
       }
@@ -61,17 +62,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
         expiresAt
       });
       
-      // Generate reset link
-      const resetLink = `${req.protocol}://${req.get('host')}/reset-password?token=${resetToken}`;
+      // Log for admin reference (do not return token to user)
+      console.log(`Password reset requested for ${email}. Admin can retrieve link from user management panel.`);
       
       res.json({ 
-        message: "Password reset link generated successfully.",
-        resetLink,
+        message: "Password reset requested. Please contact your administrator for the reset link.",
         success: true
       });
     } catch (error) {
       console.error("Error in forgot password:", error);
       res.status(500).json({ message: "Failed to process password reset request" });
+    }
+  });
+
+  // Admin-only endpoint to get reset link for a user
+  app.post('/api/users/:id/generate-reset-link', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = req.user;
+      
+      if (!user || user.role !== 'super_admin') {
+        return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      const targetUser = await storage.getUser(req.params.id);
+      if (!targetUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Generate a secure random token
+      const resetToken = crypto.randomBytes(32).toString('hex');
+      
+      // Token expires in 1 hour
+      const expiresAt = new Date(Date.now() + 3600000);
+      
+      // Clean up expired tokens for this user
+      await storage.deleteExpiredTokens();
+      
+      // Create the reset token
+      await storage.createPasswordResetToken({
+        userId: targetUser.id,
+        token: resetToken,
+        expiresAt
+      });
+      
+      // Generate reset link
+      const resetLink = `${req.protocol}://${req.get('host')}/reset-password?token=${resetToken}`;
+      
+      res.json({ 
+        message: "Reset link generated successfully",
+        resetLink,
+        success: true
+      });
+    } catch (error) {
+      console.error("Error generating reset link:", error);
+      res.status(500).json({ message: "Failed to generate reset link" });
     }
   });
 

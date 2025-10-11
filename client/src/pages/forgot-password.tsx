@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Mail, AlertCircle, CheckCircle } from "lucide-react";
 
 export default function ForgotPassword() {
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [resetLink, setResetLink] = useState("");
@@ -22,12 +22,14 @@ export default function ForgotPassword() {
     setIsLoading(true);
 
     try {
-      const response = await apiRequest("POST", "/api/auth/forgot-password", { email });
+      const data: any = await apiRequest("POST", "/api/auth/forgot-password", { email });
       
-      if (response.success && response.resetLink) {
-        setResetLink(response.resetLink);
+      if (data.success) {
+        // Password reset requested successfully
+        // Show message directing user to contact admin
+        setError(data.message);
       } else {
-        setError("Failed to generate reset link. Please try again.");
+        setError("Failed to process password reset request. Please try again.");
       }
     } catch (err: any) {
       setError(err.message || "An error occurred. Please try again.");
@@ -48,7 +50,7 @@ export default function ForgotPassword() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => navigate("/login")}
+              onClick={() => setLocation("/login")}
               className="mr-2"
               data-testid="button-back-to-login"
             >
@@ -122,7 +124,7 @@ export default function ForgotPassword() {
                     Copy Link
                   </Button>
                   <Button
-                    onClick={() => navigate(resetLink.split(window.location.origin)[1])}
+                    onClick={() => setLocation(resetLink.split(window.location.origin)[1])}
                     className="flex-1"
                     data-testid="button-use-link"
                   >

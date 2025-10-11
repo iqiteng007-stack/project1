@@ -156,6 +156,50 @@ Preferred communication style: Simple, everyday language.
   - Type-safe field handlers for all data types
   - Integrated into patient form with conditional rendering
 
+## Password Reset System
+- **Status**: Fully implemented with secure admin-assisted reset flow
+- **User-Facing Features**:
+  - "Forgot Password?" link on login page
+  - User requests password reset by submitting email
+  - Generic message directs user to contact administrator
+  - Secure one-time-use reset tokens with 1-hour expiration
+  - No self-service reset - prevents unauthorized access
+- **Admin Features (Super Admin Only)**:
+  - **Generate Reset Link**: Creates secure token-based reset link for any doctor account
+  - **Set Password Directly**: Directly set new password without email verification
+  - Both options available in User Management panel
+  - Reset links displayed only to authenticated super admins
+  - Copy-to-clipboard functionality for easy sharing
+- **Security**:
+  - **NO public token distribution** - Reset links never returned to unauthenticated users
+  - Passwords hashed with bcrypt (10 rounds)
+  - Reset tokens are cryptographically random (32 bytes)
+  - Tokens stored in database with expiration timestamps
+  - Tokens deleted after successful use (one-time only)
+  - Expired tokens automatically cleaned up on each reset request
+  - Minimum 6-character password requirement
+  - No email enumeration - generic messages for invalid emails
+  - Admin-only endpoints protected with role-based access control
+- **Database Schema**:
+  - Table: `password_reset_tokens`
+  - Foreign key to users table with cascade delete
+  - Unique token constraint
+  - Expiration tracking
+- **Routes**:
+  - `/forgot-password` - User-facing forgot password form (no token returned)
+  - `/reset-password?token={token}` - Token-based password reset page
+  - `POST /api/auth/forgot-password` - Request password reset (admin-assisted)
+  - `POST /api/auth/reset-password` - Complete password reset with valid token
+  - `POST /api/users/:id/generate-reset-link` - Admin-only: Generate reset link
+  - `POST /api/users/:id/reset-password` - Admin-only: Set password directly
+- **Workflow**:
+  1. User clicks "Forgot Password?" on login page
+  2. User enters email and receives message to contact administrator
+  3. Super admin generates reset link in User Management panel
+  4. Admin shares reset link with user through secure channel
+  5. User clicks link and sets new password
+- **Future Enhancement**: Email/SMS integration for automated secure link delivery to verified addresses
+
 # Pending Integrations
 
 ## Doctor Registration Requirements

@@ -43,6 +43,12 @@ export default function UserManagement() {
     userName: ""
   });
   const [newPassword, setNewPassword] = useState("");
+  const [resetLinkDialog, setResetLinkDialog] = useState<{ open: boolean; userId: string; userName: string; resetLink: string }>({
+    open: false,
+    userId: "",
+    userName: "",
+    resetLink: ""
+  });
 
   const { data: users = [], isLoading } = useQuery<User[]>({
     queryKey: ["/api/users"],
@@ -113,6 +119,33 @@ export default function UserManagement() {
     },
   });
 
+  const generateResetLinkMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const res = await apiRequest("POST", `/api/users/${userId}/generate-reset-link`);
+      return res.json();
+    },
+    onSuccess: (data, userId) => {
+      const user = users.find(u => u.id === userId);
+      setResetLinkDialog({
+        open: true,
+        userId,
+        userName: user ? `${user.firstName} ${user.lastName}` : "",
+        resetLink: data.resetLink
+      });
+      toast({
+        title: "Reset link generated",
+        description: "You can now share this reset link with the user.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Failed to generate reset link",
+        description: error.message || "An error occurred",
+      });
+    },
+  });
+
   const handleResetPassword = () => {
     if (newPassword.length < 6) {
       toast({
@@ -123,6 +156,14 @@ export default function UserManagement() {
       return;
     }
     resetPasswordMutation.mutate({ userId: resetPasswordDialog.userId, newPassword });
+  };
+
+  const copyResetLink = () => {
+    navigator.clipboard.writeText(resetLinkDialog.resetLink);
+    toast({
+      title: "Link copied",
+      description: "Reset link copied to clipboard",
+    });
   };
 
   const getRoleIcon = (role: string) => {
@@ -320,19 +361,33 @@ export default function UserManagement() {
                       </div>
                     )}
                     {u.role === 'doctor' && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setResetPasswordDialog({ 
-                          open: true, 
-                          userId: u.id, 
-                          userName: `${u.firstName} ${u.lastName}` 
-                        })}
-                        data-testid={`button-reset-password-${u.id}`}
-                      >
-                        <KeyRound className="h-4 w-4 mr-1" />
-                        Reset Password
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => generateResetLinkMutation.mutate(u.id)}
+                          disabled={generateResetLinkMutation.isPending}
+                          data-testid={`button-generate-reset-link-${u.id}`}
+                          title="Generate reset link for user"
+                        >
+                          <KeyRound className="h-4 w-4 mr-1" />
+                          Generate Link
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setResetPasswordDialog({ 
+                            open: true, 
+                            userId: u.id, 
+                            userName: `${u.firstName} ${u.lastName}` 
+                          })}
+                          data-testid={`button-set-password-${u.id}`}
+                          title="Set password directly"
+                        >
+                          <KeyRound className="h-4 w-4 mr-1" />
+                          Set Password
+                        </Button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -350,7 +405,7 @@ export default function UserManagement() {
       }}>
         <DialogContent data-testid="dialog-reset-password">
           <DialogHeader>
-            <DialogTitle>Reset Password</DialogTitle>
+            <DialogTitle>Set Password</DialogTitle>
             <DialogDescription>
               Set a new password for {resetPasswordDialog.userName}
             </DialogDescription>
@@ -387,7 +442,56 @@ export default function UserManagement() {
               disabled={resetPasswordMutation.isPending}
               data-testid="button-confirm-reset"
             >
-              {resetPasswordMutation.isPending ? "Resetting..." : "Reset Password"}
+              {resetPasswordMutation.isPending ? "Setting..." : "Set Password"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={resetLinkDialog.open} onOpenChange={(open) => {
+        if (!open) {
+          setResetLinkDialog({ open: false, userId: "", userName: "", resetLink: "" });
+        }
+      }}>
+        <DialogContent data-testid="dialog-reset-link">
+          <DialogHeader>
+            <DialogTitle>Password Reset Link</DialogTitle>
+            <DialogDescription>
+              Share this secure link with {resetLinkDialog.userName}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Reset Link (Expires in 1 hour)</Label>
+              <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-md break-all text-sm font-mono">
+                {resetLinkDialog.resetLink}
+              </div>
+              <Button
+                onClick={copyResetLink}
+                variant="outline"
+                className="w-full"
+                data-testid="button-copy-reset-link"
+              >
+                Copy Link
+              </Button>
+            </div>
+            <div className="text-sm text-muted-foreground">
+              <p className="mb-2">⚠️ Important:</p>
+              <ul className="list-disc list-inside space-y-1 ml-2">
+                <li>This link expires in 1 hour</li>
+                <li>Share securely with the user</li>
+                <li>The link can only be used once</li>
+              </ul>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              onClick={() => {
+                setResetLinkDialog({ open: false, userId: "", userName: "", resetLink: "" });
+              }}
+              data-testid="button-close-reset-link"
+            >
+              Close
             </Button>
           </DialogFooter>
         </DialogContent>
