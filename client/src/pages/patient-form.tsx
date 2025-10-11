@@ -271,13 +271,14 @@ export default function PatientForm() {
   }
 
   return (
-    <div className="p-6" data-testid="patient-form-view">
-      <div className="mb-6">
-        <div className="flex items-center justify-between">
+    <div className="p-3 md:p-6" data-testid="patient-form-view">
+      <div className="mb-4 md:mb-6">
+        <div className="flex flex-col space-y-4 md:flex-row md:items-center md:justify-between md:space-y-0">
           <div>
             <div className="flex items-center space-x-4 mb-2">
               <Button 
                 variant="ghost" 
+                size="sm"
                 onClick={() => navigate('/patients')}
                 data-testid="button-back-to-patients"
               >
@@ -285,16 +286,17 @@ export default function PatientForm() {
                 Back to Patients
               </Button>
             </div>
-            <h1 className="text-2xl font-semibold mb-2">
+            <h1 className="text-xl md:text-2xl font-semibold mb-2">
               {id ? (isEditMode ? 'Edit Patient' : 'View Patient') : 'New Patient Entry'}
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-sm md:text-base text-muted-foreground">
               Department of Cardiology, Dhaka Medical College and Hospital
             </p>
           </div>
-          <div className="flex space-x-2 no-print">
+          <div className="flex flex-wrap gap-2 no-print">
             <Button 
               variant="secondary"
+              size="sm"
               onClick={handleSaveDraft}
               data-testid="button-save-draft"
             >
@@ -303,6 +305,7 @@ export default function PatientForm() {
             </Button>
             <Button 
               variant="secondary"
+              size="sm"
               onClick={handlePrint}
               data-testid="button-print-form"
             >
@@ -311,6 +314,7 @@ export default function PatientForm() {
             </Button>
             {id && !isEditMode && ((user as User)?.role === 'doctor' || (user as User)?.role === 'super_admin') && (
               <Button 
+                size="sm"
                 onClick={() => setIsEditMode(true)}
                 data-testid="button-edit-mode"
               >
@@ -322,17 +326,19 @@ export default function PatientForm() {
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-8">
+        <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-6 md:space-y-8">
           <PatientFormSections form={form} isViewMode={!!(id && !isEditMode)} />
 
           {/* Form Actions */}
           {(!id || isEditMode) && (
-            <div className="flex justify-end space-x-4 pt-6 no-print">
+            <div className="flex flex-col sm:flex-row sm:justify-end gap-3 sm:gap-4 pt-6 no-print">
               <Button 
                 type="button" 
                 variant="outline"
+                size="sm"
                 onClick={handleReset}
                 data-testid="button-reset-form"
+                className="w-full sm:w-auto"
               >
                 <RotateCcw className="mr-2 h-4 w-4" />
                 Reset Form
@@ -340,16 +346,20 @@ export default function PatientForm() {
               <Button 
                 type="button" 
                 variant="secondary"
+                size="sm"
                 onClick={handleSaveDraft}
                 data-testid="button-save-draft-action"
+                className="w-full sm:w-auto"
               >
                 <Save className="mr-2 h-4 w-4" />
                 Save as Draft
               </Button>
               <Button 
                 type="submit" 
+                size="sm"
                 disabled={mutation.isPending}
                 data-testid="button-submit-form"
+                className="w-full sm:w-auto"
               >
                 <Check className="mr-2 h-4 w-4" />
                 {mutation.isPending 

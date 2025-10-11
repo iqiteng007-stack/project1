@@ -6,6 +6,7 @@ import { User } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import logoImage from "@assets/Logo_1760195859004.png";
+import { MobileSidebar } from "@/components/layout/sidebar";
 
 export function Header() {
   const { user } = useAuth();
@@ -42,9 +43,10 @@ export function Header() {
 
   return (
     <header className="bg-card border-b border-border shadow-sm no-print" data-testid="header">
-      <div className="flex items-center justify-between px-6 py-4">
-        <div className="flex items-center space-x-4">
-          <div className="w-20 h-20 flex items-center justify-center">
+      <div className="flex items-center justify-between px-4 md:px-6 py-3 md:py-4">
+        <div className="flex items-center space-x-2 md:space-x-4">
+          <MobileSidebar />
+          <div className="w-14 h-14 md:w-20 md:h-20 flex items-center justify-center flex-shrink-0">
             <img 
               src={logoImage} 
               alt="Department of Cardiology Logo" 
@@ -52,14 +54,14 @@ export function Header() {
             />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-foreground">DMCH Cardiology</h1>
-            <p className="text-sm text-muted-foreground">Patient Management System</p>
+            <h1 className="text-base md:text-xl font-semibold text-foreground">DMCH Cardiology</h1>
+            <p className="text-xs md:text-sm text-muted-foreground hidden sm:block">Patient Management System</p>
           </div>
         </div>
         
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center gap-1 md:gap-4">
           {user ? (
-            <div className="flex items-center space-x-2 bg-secondary px-3 py-2 rounded-lg">
+            <div className="hidden sm:flex items-center space-x-2 bg-secondary px-3 py-2 rounded-lg">
               <div className="text-sm">
                 <div className="font-medium" data-testid="user-display-name">
                   {(user as any).firstName} {(user as any).lastName}
@@ -77,7 +79,7 @@ export function Header() {
             </div>
           ) : null}
           
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-1">
             <Button 
               variant="ghost" 
               size="sm"
