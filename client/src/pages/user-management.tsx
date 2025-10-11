@@ -3,9 +3,18 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -17,7 +26,8 @@ import {
   Stethoscope,
   User as UserIcon,
   Check,
-  X
+  X,
+  KeyRound
 } from "lucide-react";
 import type { User } from "@shared/schema";
 
@@ -27,6 +37,12 @@ export default function UserManagement() {
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [resetPasswordDialog, setResetPasswordDialog] = useState<{ open: boolean; userId: string; userName: string }>({
+    open: false,
+    userId: "",
+    userName: ""
+  });
+  const [newPassword, setNewPassword] = useState("");
 
   const { data: users = [], isLoading } = useQuery<User[]>({
     queryKey: ["/api/users"],
@@ -74,6 +90,40 @@ export default function UserManagement() {
       });
     },
   });
+
+  const resetPasswordMutation = useMutation({
+    mutationFn: async ({ userId, newPassword }: { userId: string; newPassword: string }) => {
+      const res = await apiRequest("POST", `/api/users/${userId}/reset-password`, { newPassword });
+      return res.json();
+    },
+    onSuccess: () => {
+      setResetPasswordDialog({ open: false, userId: "", userName: "" });
+      setNewPassword("");
+      toast({
+        title: "Password reset successful",
+        description: "User password has been reset successfully.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Password reset failed",
+        description: error.message || "Failed to reset user password",
+      });
+    },
+  });
+
+  const handleResetPassword = () => {
+    if (newPassword.length < 6) {
+      toast({
+        variant: "destructive",
+        title: "Invalid password",
+        description: "Password must be at least 6 characters long",
+      });
+      return;
+    }
+    resetPasswordMutation.mutate({ userId: resetPasswordDialog.userId, newPassword });
+  };
 
   const getRoleIcon = (role: string) => {
     switch (role) {
@@ -269,6 +319,21 @@ export default function UserManagement() {
                         />
                       </div>
                     )}
+                    {u.role === 'doctor' && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setResetPasswordDialog({ 
+                          open: true, 
+                          userId: u.id, 
+                          userName: `${u.firstName} ${u.lastName}` 
+                        })}
+                        data-testid={`button-reset-password-${u.id}`}
+                      >
+                        <KeyRound className="h-4 w-4 mr-1" />
+                        Reset Password
+                      </Button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -276,6 +341,57 @@ export default function UserManagement() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={resetPasswordDialog.open} onOpenChange={(open) => {
+        if (!open) {
+          setResetPasswordDialog({ open: false, userId: "", userName: "" });
+          setNewPassword("");
+        }
+      }}>
+        <DialogContent data-testid="dialog-reset-password">
+          <DialogHeader>
+            <DialogTitle>Reset Password</DialogTitle>
+            <DialogDescription>
+              Set a new password for {resetPasswordDialog.userName}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="new-password">New Password</Label>
+              <Input
+                id="new-password"
+                type="password"
+                placeholder="Enter new password (min 6 characters)"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                data-testid="input-new-password-admin"
+              />
+              <p className="text-sm text-muted-foreground">
+                Password must be at least 6 characters long
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setResetPasswordDialog({ open: false, userId: "", userName: "" });
+                setNewPassword("");
+              }}
+              data-testid="button-cancel-reset"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleResetPassword}
+              disabled={resetPasswordMutation.isPending}
+              data-testid="button-confirm-reset"
+            >
+              {resetPasswordMutation.isPending ? "Resetting..." : "Reset Password"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
