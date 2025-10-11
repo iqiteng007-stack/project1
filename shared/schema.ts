@@ -106,6 +106,8 @@ export const patients = pgTable("patients", {
   previousMI: boolean("previous_mi"),
   previousPCI: boolean("previous_pci"),
   previousCABG: boolean("previous_cabg"),
+  pastHospitalAdmission: boolean("past_hospital_admission"),
+  pastHospitalAdmissionDetails: text("past_hospital_admission_details"),
   
   // Comorbidities
   comorbidities: jsonb("comorbidities"), // Array of conditions
