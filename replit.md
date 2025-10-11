@@ -63,6 +63,8 @@ Preferred communication style: Simple, everyday language.
 ## Key Data Models
 - **Users**: Role-based user management with profile information, mobile number verification for doctors, and BMDC registration number tracking
 - **Patients**: Comprehensive patient records with medical history, risk factors, and clinical data
+  - **Past History Fields**: Previous MI, PCI, CABG, and hospital admission tracking with details
+  - **Associated Comorbidities**: CKD, COPD, CVD, PVD, Thyroid disorder, Liver Disease, Malignancy, CTD, Dementia, HIV
 - **Reports**: Generated reports and analytics
 - **Sessions**: Secure session storage for authentication
 
@@ -112,10 +114,10 @@ Preferred communication style: Simple, everyday language.
   - **Numeric Fields**: Age, pulse, SPO2, hemoglobin, hematocrit, platelet count
   - **Decimal Fields**: BMI, hemoglobin, hematocrit
   - **Blood Pressure**: Special "120/80" format parsing for systolic/diastolic
-  - **Yes/No Radio Buttons**: Hypertension, diabetes mellitus, dyslipidemia, family history CAD, rheumatic fever, physical inactivity, consanguinity, recurrent RTI, failure to thrive
+  - **Yes/No Radio Buttons**: Hypertension, diabetes mellitus, dyslipidemia, family history CAD, rheumatic fever, physical inactivity, consanguinity, recurrent RTI, failure to thrive, past hospital admission
   - **Single Checkboxes**: Previous MI, PCI, CABG
   - **Checkbox Arrays**: Chief complaints (Chest Pain, Dyspnoea, Palpitations, Syncope)
-  - **Comorbidity Arrays**: CKD, COPD, Stroke, PVD, Thyroid disorder, Rheumatologic Diseases
+  - **Comorbidity Arrays**: CKD, COPD, CVD, PVD, Thyroid disorder, Liver Disease, Malignancy, CTD, Dementia, HIV
   - **Present/Absent Dropdowns**: Anemia, cyanosis, clubbing, edema
   - **Multi-option Dropdowns**: 
     - Gender (Male/Female/Other)
@@ -132,8 +134,9 @@ Preferred communication style: Simple, everyday language.
   - "Hypertension: Yes" → sets hypertension radio to Yes
   - "Diabetes: No" → sets diabetes radio to No
   - "Chief complaint: Chest Pain" → adds to complaints array
+  - "Hospital admission: Yes" → sets past hospital admission to Yes
   - "CKD: Yes" → adds CKD to comorbidities array
-  - "Comorbidity: CKD COPD Stroke" → adds multiple comorbidities
+  - "Comorbidity: CKD COPD CVD" → adds multiple comorbidities
   - "Anemia: Present" → sets anemia to present
   - "Smoking: Never" → sets smoking status dropdown
 - **Smart Features**:
