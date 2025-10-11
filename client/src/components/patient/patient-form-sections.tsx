@@ -20,6 +20,7 @@ interface PatientFormSectionsProps {
 
 const chiefComplaintOptions = ["Chest Pain", "Dyspnoea", "Palpitations", "Syncope"];
 const comorbidityOptions = ["CKD", "COPD", "Stroke", "PVD", "Thyroid disorder", "Rheumatologic Diseases"];
+const otherTobaccoOptions = ["Chewing", "Snuff", "Snus", "ENDs"];
 
 export function PatientFormSections({ form, isViewMode = false }: PatientFormSectionsProps) {
   const { toast } = useToast();
@@ -30,6 +31,7 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
 
   const watchedComplaints = form.watch("chiefComplaints") || [];
   const watchedComorbidities = form.watch("comorbidities") || [];
+  const watchedOtherTobacco = form.watch("otherTobaccoProducts") || [];
   const watchedPatientPhoto = form.watch("patientPhoto");
   const watchedMedicalReports = form.watch("medicalReports") || [];
 
@@ -74,6 +76,15 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
       form.setValue("comorbidities", [...currentComorbidities, comorbidity]);
     } else {
       form.setValue("comorbidities", currentComorbidities.filter((c: string) => c !== comorbidity));
+    }
+  };
+
+  const toggleOtherTobacco = (tobacco: string, checked: boolean) => {
+    const currentTobacco = form.getValues("otherTobaccoProducts") || [];
+    if (checked) {
+      form.setValue("otherTobaccoProducts", [...currentTobacco, tobacco]);
+    } else {
+      form.setValue("otherTobaccoProducts", currentTobacco.filter((t: string) => t !== tobacco));
     }
   };
 
@@ -529,6 +540,49 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                   </FormItem>
                 )}
               />
+              
+              <FormField
+                control={form.control}
+                name="alcoholHistory"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Alcohol H/O</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isViewMode}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-alcohol-history">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="non">Non</SelectItem>
+                        <SelectItem value="light">Light</SelectItem>
+                        <SelectItem value="moderate">Moderate</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                        <SelectItem value="heavy">Heavy</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <div>
+                <FormLabel>Other Tobacco Products</FormLabel>
+                <div className="space-y-2 mt-2">
+                  {otherTobaccoOptions.map((tobacco) => (
+                    <div key={tobacco} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`tobacco-${tobacco}`}
+                        checked={watchedOtherTobacco.includes(tobacco)}
+                        onCheckedChange={(checked) => toggleOtherTobacco(tobacco, !!checked)}
+                        disabled={isViewMode}
+                        data-testid={`checkbox-tobacco-${tobacco.toLowerCase()}`}
+                      />
+                      <label htmlFor={`tobacco-${tobacco}`}>{tobacco}</label>
+                    </div>
+                  ))}
+                </div>
+              </div>
               
               <FormField
                 control={form.control}

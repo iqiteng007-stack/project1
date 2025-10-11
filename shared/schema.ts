@@ -77,6 +77,8 @@ export const patients = pgTable("patients", {
   diabetesMellitus: boolean("diabetes_mellitus"),
   dyslipidemia: boolean("dyslipidemia"),
   smokingStatus: varchar("smoking_status", { enum: ["current", "former", "never"] }),
+  alcoholHistory: varchar("alcohol_history", { enum: ["non", "light", "moderate", "high", "heavy"] }),
+  otherTobaccoProducts: jsonb("other_tobacco_products"),
   familyHistoryCAD: boolean("family_history_cad"),
   rheumaticFever: boolean("rheumatic_fever"),
   physicalInactivity: boolean("physical_inactivity"),

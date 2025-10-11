@@ -50,6 +50,10 @@ const FIELD_MAPPINGS: Record<string, { field: string; example: string; type: str
   'dyslipidemia': { field: 'dyslipidemia', example: 'Dyslipidemia: Yes/No', type: 'boolean' },
   'smoking': { field: 'smokingStatus', example: 'Smoking: Current/Former/Never', type: 'dropdown' },
   'smoking status': { field: 'smokingStatus', example: 'Smoking status: Current/Former/Never', type: 'dropdown' },
+  'alcohol': { field: 'alcoholHistory', example: 'Alcohol: Non/Light/Moderate/High/Heavy', type: 'dropdown' },
+  'alcohol history': { field: 'alcoholHistory', example: 'Alcohol history: Non/Light/Moderate', type: 'dropdown' },
+  'tobacco': { field: 'otherTobaccoProducts', example: 'Tobacco: Chewing/Snuff/Snus/ENDs', type: 'tobacco' },
+  'other tobacco': { field: 'otherTobaccoProducts', example: 'Other tobacco: Chewing Snuff', type: 'tobacco' },
   'family history': { field: 'familyHistoryCAD', example: 'Family history: Yes/No', type: 'boolean' },
   'rheumatic fever': { field: 'rheumaticFever', example: 'Rheumatic fever: Yes/No', type: 'boolean' },
   'physical inactivity': { field: 'physicalInactivity', example: 'Physical inactivity: Yes/No', type: 'boolean' },
@@ -231,6 +235,35 @@ export function VoiceInput({ form }: VoiceInputProps) {
               }
               return;
             }
+          } else if (mapping.type === 'tobacco') {
+            // Handle adding multiple tobacco products to array
+            const tobaccoMap: Record<string, string> = {
+              'chewing': 'Chewing',
+              'snuff': 'Snuff',
+              'snus': 'Snus',
+              'ends': 'ENDs',
+            };
+            
+            const currentTobacco = form.getValues('otherTobaccoProducts') || [];
+            let added = false;
+            
+            for (const [key, tobacco] of Object.entries(tobaccoMap)) {
+              if (lowerValue.includes(key)) {
+                if (!currentTobacco.includes(tobacco)) {
+                  currentTobacco.push(tobacco);
+                  added = true;
+                }
+              }
+            }
+            
+            if (added) {
+              form.setValue('otherTobaccoProducts', currentTobacco);
+              toast({
+                title: 'Tobacco Products Added',
+                description: `Added ${currentTobacco.length} products`,
+              });
+            }
+            return;
           } else if (mapping.type === 'present_absent') {
             // Handle present/absent dropdown fields (anemia, cyanosis, clubbing, edema)
             const isPresent = lowerValue.includes('present') || lowerValue.includes('yes') || lowerValue.includes('positive');
@@ -324,6 +357,24 @@ export function VoiceInput({ form }: VoiceInputProps) {
               } else if (lowerValue.includes('never') || lowerValue.includes('non')) {
                 form.setValue(mapping.field, 'never');
                 toast({ title: 'Field Updated', description: 'Smoking: Never' });
+              }
+              return;
+            } else if (mapping.field === 'alcoholHistory') {
+              if (lowerValue.includes('non')) {
+                form.setValue(mapping.field, 'non');
+                toast({ title: 'Field Updated', description: 'Alcohol: Non' });
+              } else if (lowerValue.includes('light')) {
+                form.setValue(mapping.field, 'light');
+                toast({ title: 'Field Updated', description: 'Alcohol: Light' });
+              } else if (lowerValue.includes('moderate')) {
+                form.setValue(mapping.field, 'moderate');
+                toast({ title: 'Field Updated', description: 'Alcohol: Moderate' });
+              } else if (lowerValue.includes('high')) {
+                form.setValue(mapping.field, 'high');
+                toast({ title: 'Field Updated', description: 'Alcohol: High' });
+              } else if (lowerValue.includes('heavy')) {
+                form.setValue(mapping.field, 'heavy');
+                toast({ title: 'Field Updated', description: 'Alcohol: Heavy' });
               }
               return;
             } else if (mapping.field === 'visitDay') {
