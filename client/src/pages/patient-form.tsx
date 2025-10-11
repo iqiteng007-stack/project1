@@ -59,11 +59,12 @@ const patientFormSchema = z.object({
   birthHistory: z.enum(["term", "preterm", "nicu"]).optional(),
   
   // Clinical Presentation
-  chiefComplaints: z.array(z.string()).optional(),
-  otherComplaints: z.string().optional(),
+  chiefComplaint: z.enum(["Asymptomatic", "Chest Pain", "Dyspnoea", "Palpitations", "Syncope", "TIA", "Others"]).optional(),
+  chiefComplaintOthers: z.string().optional(),
   symptomDuration: z.string().optional(),
   recurrentRTI: z.boolean().optional(),
   failureToThrive: z.boolean().optional(),
+  badl: z.enum(["Independent", "Partially Dependent", "Totally Dependent"]).optional(),
   
   // Past History
   previousMI: z.boolean().optional(),
@@ -155,7 +156,6 @@ export default function PatientForm() {
     defaultValues: {
       visitDate: new Date().toISOString().split('T')[0],
       visitDay: ["Sunday", "Monday", "Tuesday", "Wednesday"][new Date().getDay()] as "Sunday" | "Monday" | "Tuesday" | "Wednesday",
-      chiefComplaints: [],
       comorbidities: [],
       medicalReports: [],
       status: "stable"
@@ -214,7 +214,6 @@ export default function PatientForm() {
       }, {} as any);
       
       formData.visitDate = patient.visitDate ? new Date(patient.visitDate).toISOString().split('T')[0] : '';
-      formData.chiefComplaints = patient.chiefComplaints || [];
       formData.comorbidities = patient.comorbidities || [];
       formData.medicalReports = patient.medicalReports || [];
       

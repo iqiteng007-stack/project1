@@ -164,7 +164,7 @@ export default function Patients() {
           patient.bmi || '',
           patient.pulse || '',
           `${patient.systolicBP || ''}/${patient.diastolicBP || ''}`,
-          `"${Array.isArray(patient.chiefComplaints) ? patient.chiefComplaints.join('; ') : ''}"`
+          `"${patient.chiefComplaint || ''}"`
         ];
         csvRows.push(row.join(','));
       });

@@ -41,7 +41,7 @@ const FIELD_MAPPINGS: Record<string, { field: string; example: string; type: str
   // Complaints
   'complaints': { field: 'otherComplaints', example: 'Complaints: Shortness of breath', type: 'text' },
   'other complaints': { field: 'otherComplaints', example: 'Other complaints: Chest pain', type: 'text' },
-  'chief complaint': { field: 'chiefComplaints', example: 'Chief complaint: Chest Pain', type: 'checkbox' },
+  'chief complaint': { field: 'chiefComplaint', example: 'Chief complaint: Asymptomatic/Chest Pain/Dyspnoea/Palpitations/Syncope/TIA/Others', type: 'dropdown' },
   
   // Risk Factors (Yes/No Radio buttons)
   'hypertension': { field: 'hypertension', example: 'Hypertension: Yes/No', type: 'boolean' },
@@ -61,6 +61,7 @@ const FIELD_MAPPINGS: Record<string, { field: string; example: string; type: str
   'birth history': { field: 'birthHistory', example: 'Birth history: Term/Preterm/NICU', type: 'dropdown' },
   'recurrent rti': { field: 'recurrentRTI', example: 'Recurrent RTI: Yes/No', type: 'boolean' },
   'failure to thrive': { field: 'failureToThrive', example: 'Failure to thrive: Yes/No', type: 'boolean' },
+  'badl': { field: 'badl', example: 'BADL: Independent/Partially Dependent/Totally Dependent', type: 'dropdown' },
   'previous mi': { field: 'previousMI', example: 'Previous MI: Yes/No', type: 'checkbox_single' },
   'pci': { field: 'previousPCI', example: 'PCI: Yes/No', type: 'checkbox_single' },
   'cabg': { field: 'previousCABG', example: 'CABG: Yes/No', type: 'checkbox_single' },
@@ -406,6 +407,42 @@ export function VoiceInput({ form }: VoiceInputProps) {
               } else if (lowerValue.includes('irregular')) {
                 form.setValue(mapping.field, 'irregular');
                 toast({ title: 'Field Updated', description: 'Pulse Rhythm: Irregular' });
+              }
+              return;
+            } else if (mapping.field === 'chiefComplaint') {
+              if (lowerValue.includes('asymptomatic')) {
+                form.setValue(mapping.field, 'Asymptomatic');
+                toast({ title: 'Field Updated', description: 'Chief Complaint: Asymptomatic' });
+              } else if (lowerValue.includes('chest pain')) {
+                form.setValue(mapping.field, 'Chest Pain');
+                toast({ title: 'Field Updated', description: 'Chief Complaint: Chest Pain' });
+              } else if (lowerValue.includes('dyspnoea') || lowerValue.includes('dyspnea') || lowerValue.includes('breathless')) {
+                form.setValue(mapping.field, 'Dyspnoea');
+                toast({ title: 'Field Updated', description: 'Chief Complaint: Dyspnoea' });
+              } else if (lowerValue.includes('palpitation')) {
+                form.setValue(mapping.field, 'Palpitations');
+                toast({ title: 'Field Updated', description: 'Chief Complaint: Palpitations' });
+              } else if (lowerValue.includes('syncope')) {
+                form.setValue(mapping.field, 'Syncope');
+                toast({ title: 'Field Updated', description: 'Chief Complaint: Syncope' });
+              } else if (lowerValue.includes('tia')) {
+                form.setValue(mapping.field, 'TIA');
+                toast({ title: 'Field Updated', description: 'Chief Complaint: TIA' });
+              } else if (lowerValue.includes('other')) {
+                form.setValue(mapping.field, 'Others');
+                toast({ title: 'Field Updated', description: 'Chief Complaint: Others' });
+              }
+              return;
+            } else if (mapping.field === 'badl') {
+              if (lowerValue.includes('independent')) {
+                form.setValue(mapping.field, 'Independent');
+                toast({ title: 'Field Updated', description: 'BADL: Independent' });
+              } else if (lowerValue.includes('partially')) {
+                form.setValue(mapping.field, 'Partially Dependent');
+                toast({ title: 'Field Updated', description: 'BADL: Partially Dependent' });
+              } else if (lowerValue.includes('totally')) {
+                form.setValue(mapping.field, 'Totally Dependent');
+                toast({ title: 'Field Updated', description: 'BADL: Totally Dependent' });
               }
               return;
             }

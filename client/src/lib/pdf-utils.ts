@@ -300,11 +300,11 @@ Rheumatic Fever: ${patient.rheumaticFever ? 'Yes' : 'No'}
 Physical Inactivity: ${patient.physicalInactivity ? 'Yes' : 'No'}
 
 CLINICAL PRESENTATION:
-Chief Complaints: ${patient.chiefComplaints ? patient.chiefComplaints.join(', ') : 'N/A'}
-Other Complaints: ${patient.otherComplaints || 'N/A'}
+Chief Complaint: ${patient.chiefComplaint || 'N/A'}${patient.chiefComplaint === 'Others' && patient.chiefComplaintOthers ? ` (${patient.chiefComplaintOthers})` : ''}
 Symptom Duration: ${patient.symptomDuration || 'N/A'}
 Recurrent RTI: ${patient.recurrentRTI ? 'Yes' : 'No'}
 Failure to Thrive: ${patient.failureToThrive ? 'Yes' : 'No'}
+BADL: ${patient.badl || 'N/A'}
 
 CLINICAL EXAMINATION:
 Pulse: ${patient.pulse || 'N/A'} BPM (${patient.pulseRhythm || 'N/A'})

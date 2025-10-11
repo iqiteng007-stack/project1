@@ -18,44 +18,20 @@ interface PatientFormSectionsProps {
   isViewMode?: boolean;
 }
 
-const chiefComplaintOptions = ["Chest Pain", "Dyspnoea", "Palpitations", "Syncope"];
 const comorbidityOptions = ["CKD", "COPD", "Stroke", "PVD", "Thyroid disorder", "Rheumatologic Diseases"];
 const otherTobaccoOptions = ["Chewing", "Snuff", "Snus", "ENDs"];
 
 export function PatientFormSections({ form, isViewMode = false }: PatientFormSectionsProps) {
   const { toast } = useToast();
-  const [customComplaint, setCustomComplaint] = useState("");
   const [customComorbidity, setCustomComorbidity] = useState("");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [uploadingReports, setUploadingReports] = useState(false);
 
-  const watchedComplaints = form.watch("chiefComplaints") || [];
+  const watchedChiefComplaint = form.watch("chiefComplaint");
   const watchedComorbidities = form.watch("comorbidities") || [];
   const watchedOtherTobacco = form.watch("otherTobaccoProducts") || [];
   const watchedPatientPhoto = form.watch("patientPhoto");
   const watchedMedicalReports = form.watch("medicalReports") || [];
-
-  const addCustomComplaint = () => {
-    if (customComplaint.trim()) {
-      const currentComplaints = form.getValues("chiefComplaints") || [];
-      form.setValue("chiefComplaints", [...currentComplaints, customComplaint.trim()]);
-      setCustomComplaint("");
-    }
-  };
-
-  const removeComplaint = (complaint: string) => {
-    const currentComplaints = form.getValues("chiefComplaints") || [];
-    form.setValue("chiefComplaints", currentComplaints.filter((c: string) => c !== complaint));
-  };
-
-  const toggleComplaint = (complaint: string, checked: boolean) => {
-    const currentComplaints = form.getValues("chiefComplaints") || [];
-    if (checked) {
-      form.setValue("chiefComplaints", [...currentComplaints, complaint]);
-    } else {
-      form.setValue("chiefComplaints", currentComplaints.filter((c: string) => c !== complaint));
-    }
-  };
 
   const addCustomComorbidity = () => {
     if (customComorbidity.trim()) {
@@ -732,64 +708,54 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <FormLabel>Chief Complaint</FormLabel>
-              <div className="space-y-2 mt-2">
-                {chiefComplaintOptions.map((complaint) => (
-                  <div key={complaint} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`complaint-${complaint}`}
-                      checked={watchedComplaints.includes(complaint)}
-                      onCheckedChange={(checked) => toggleComplaint(complaint, !!checked)}
-                      disabled={isViewMode}
-                      data-testid={`checkbox-complaint-${complaint.toLowerCase().replace(' ', '-')}`}
-                    />
-                    <label htmlFor={`complaint-${complaint}`}>{complaint}</label>
-                  </div>
-                ))}
-                
-                {!isViewMode && (
-                  <div className="flex items-center space-x-2">
-                    <Checkbox disabled />
-                    <span>Others:</span>
-                    <div className="flex space-x-2">
-                      <Input
-                        placeholder="Specify"
-                        value={customComplaint}
-                        onChange={(e) => setCustomComplaint(e.target.value)}
-                        className="flex-1"
-                        data-testid="input-custom-complaint"
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={addCustomComplaint}
-                        data-testid="button-add-complaint"
-                      >
-                        <Plus className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </div>
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="chiefComplaint"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Chief Complaint</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isViewMode}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-chief-complaint">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Asymptomatic">Asymptomatic</SelectItem>
+                        <SelectItem value="Chest Pain">Chest Pain</SelectItem>
+                        <SelectItem value="Dyspnoea">Dyspnoea</SelectItem>
+                        <SelectItem value="Palpitations">Palpitations</SelectItem>
+                        <SelectItem value="Syncope">Syncope</SelectItem>
+                        <SelectItem value="TIA">TIA</SelectItem>
+                        <SelectItem value="Others">Others</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
                 )}
-                
-                {/* Display custom complaints */}
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {watchedComplaints
-                    .filter((complaint: string) => !chiefComplaintOptions.includes(complaint))
-                    .map((complaint: string) => (
-                      <Badge key={complaint} variant="secondary" className="flex items-center gap-1">
-                        {complaint}
-                        {!isViewMode && (
-                          <X 
-                            className="h-3 w-3 cursor-pointer" 
-                            onClick={() => removeComplaint(complaint)}
-                          />
-                        )}
-                      </Badge>
-                    ))}
-                </div>
-              </div>
+              />
+              
+              {watchedChiefComplaint === "Others" && (
+                <FormField
+                  control={form.control}
+                  name="chiefComplaintOthers"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Specify Other Complaint</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Enter complaint" 
+                          {...field} 
+                          readOnly={isViewMode}
+                          data-testid="input-chief-complaint-others"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
             </div>
             
             <div className="space-y-4">
@@ -863,6 +829,29 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                         </div>
                       </RadioGroup>
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="badl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>BADL</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isViewMode}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-badl">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Independent">Independent</SelectItem>
+                        <SelectItem value="Partially Dependent">Partially Dependent</SelectItem>
+                        <SelectItem value="Totally Dependent">Totally Dependent</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

@@ -86,11 +86,12 @@ export const patients = pgTable("patients", {
   birthHistory: varchar("birth_history", { enum: ["term", "preterm", "nicu"] }),
   
   // Clinical Presentation
-  chiefComplaints: jsonb("chief_complaints"), // Array of complaints
-  otherComplaints: text("other_complaints"),
+  chiefComplaint: varchar("chief_complaint", { enum: ["Asymptomatic", "Chest Pain", "Dyspnoea", "Palpitations", "Syncope", "TIA", "Others"] }),
+  chiefComplaintOthers: text("chief_complaint_others"),
   symptomDuration: varchar("symptom_duration"),
   recurrentRTI: boolean("recurrent_rti"),
   failureToThrive: boolean("failure_to_thrive"),
+  badl: varchar("badl", { enum: ["Independent", "Partially Dependent", "Totally Dependent"] }),
   
   // Past History
   previousMI: boolean("previous_mi"),

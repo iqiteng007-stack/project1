@@ -201,28 +201,32 @@ export default function PatientDetail() {
             </CardContent>
           </Card>
 
-          {/* Chief Complaints */}
-          {patient.chiefComplaints && Array.isArray(patient.chiefComplaints) && (patient.chiefComplaints as string[]).length > 0 && (
+          {/* Chief Complaint */}
+          {(patient.chiefComplaint || patient.symptomDuration || patient.badl) && (
             <Card>
               <CardHeader>
-                <CardTitle>Chief Complaints</CardTitle>
+                <CardTitle>Clinical Presentation</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="list-disc list-inside space-y-1">
-                  {(patient.chiefComplaints as string[]).map((complaint: string, index: number) => (
-                    <li key={index}>{complaint}</li>
-                  ))}
-                </ul>
-                {patient.otherComplaints && (
-                  <div className="mt-4">
-                    <p className="text-sm text-muted-foreground">Other Complaints</p>
-                    <p>{patient.otherComplaints}</p>
+                {patient.chiefComplaint && (
+                  <div className="mb-3">
+                    <p className="text-sm text-muted-foreground">Chief Complaint</p>
+                    <p className="font-medium">{patient.chiefComplaint}</p>
+                    {patient.chiefComplaint === "Others" && patient.chiefComplaintOthers && (
+                      <p className="text-sm mt-1 text-muted-foreground">({patient.chiefComplaintOthers})</p>
+                    )}
                   </div>
                 )}
                 {patient.symptomDuration && (
-                  <div className="mt-2">
+                  <div className="mb-3">
                     <p className="text-sm text-muted-foreground">Symptom Duration</p>
                     <p>{patient.symptomDuration}</p>
+                  </div>
+                )}
+                {patient.badl && (
+                  <div className="mb-3">
+                    <p className="text-sm text-muted-foreground">BADL</p>
+                    <p>{patient.badl}</p>
                   </div>
                 )}
               </CardContent>
