@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
-import { Heart, Bell, Settings, LogOut } from "lucide-react";
+import { Bell, Settings, LogOut } from "lucide-react";
 import { User } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
+import logoImage from "@assets/Logo_1760195859004.png";
 
 export function Header() {
   const { user } = useAuth();
@@ -43,8 +44,12 @@ export function Header() {
     <header className="bg-card border-b border-border shadow-sm no-print" data-testid="header">
       <div className="flex items-center justify-between px-6 py-4">
         <div className="flex items-center space-x-4">
-          <div className="bg-primary text-primary-foreground p-2 rounded-lg">
-            <Heart className="h-6 w-6" />
+          <div className="w-12 h-12 flex items-center justify-center">
+            <img 
+              src={logoImage} 
+              alt="Department of Cardiology Logo" 
+              className="w-full h-full object-contain"
+            />
           </div>
           <div>
             <h1 className="text-xl font-semibold text-foreground">DMCH Cardiology</h1>
