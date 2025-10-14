@@ -48,6 +48,7 @@ Preferred communication style: Simple, everyday language.
 
 ## Key Features
 - **Voice Recognition for Patient Forms**: Fully implemented using Web Speech API for hands-free data entry across various field types (text, numeric, decimal, checkboxes, dropdowns). Features smart parsing, case-insensitivity, and local processing for privacy.
+- **Voice-to-Text for Diagnosis Field** (Added October 14, 2025): Microphone button next to Diagnosis/Clinical Impression label allows voice dictation. Speech is automatically transcribed and appended to textarea. Multiple sessions supported with proper spacing. Red pulse animation when listening. Toast notifications for feedback. Local processing only.
 - **BMI Auto-Calculation**: Real-time BMI calculation based on user-entered weight (kg) and height (m), stored in the database.
 - **Password Reset System**: Admin-assisted, secure password reset flow with one-time-use tokens. No self-service reset.
 
