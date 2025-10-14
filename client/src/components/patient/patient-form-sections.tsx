@@ -1190,6 +1190,74 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
             
             <FormField
               control={form.control}
+              name="weight"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Weight (kg)</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number" 
+                      step="0.01" 
+                      placeholder="0.0" 
+                      {...field}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        const weight = value === "" ? undefined : parseFloat(value);
+                        field.onChange(weight);
+                        
+                        const height = form.getValues("height");
+                        if (weight !== undefined && !isNaN(weight) && height !== undefined && !isNaN(height) && height > 0) {
+                          const bmi = weight / (height * height);
+                          form.setValue("bmi", parseFloat(bmi.toFixed(2)));
+                        } else {
+                          form.setValue("bmi", undefined);
+                        }
+                      }}
+                      readOnly={isViewMode}
+                      data-testid="input-weight"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="height"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Height (m)</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number" 
+                      step="0.01" 
+                      placeholder="0.00" 
+                      {...field}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        const height = value === "" ? undefined : parseFloat(value);
+                        field.onChange(height);
+                        
+                        const weight = form.getValues("weight");
+                        if (weight !== undefined && !isNaN(weight) && height !== undefined && !isNaN(height) && height > 0) {
+                          const bmi = weight / (height * height);
+                          form.setValue("bmi", parseFloat(bmi.toFixed(2)));
+                        } else {
+                          form.setValue("bmi", undefined);
+                        }
+                      }}
+                      readOnly={isViewMode}
+                      data-testid="input-height"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
               name="bmi"
               render={({ field }) => (
                 <FormItem>
@@ -1198,10 +1266,11 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                     <Input 
                       type="number" 
                       step="0.1" 
-                      placeholder="0.0" 
+                      placeholder="Auto-calculated" 
                       {...field}
-                      onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
-                      readOnly={isViewMode}
+                      value={field.value || ""}
+                      readOnly
+                      className="bg-muted"
                       data-testid="input-bmi"
                     />
                   </FormControl>

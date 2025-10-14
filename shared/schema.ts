@@ -119,6 +119,8 @@ export const patients = pgTable("patients", {
   pulseRhythm: varchar("pulse_rhythm", { enum: ["regular", "irregular"] }),
   systolicBP: integer("systolic_bp"),
   diastolicBP: integer("diastolic_bp"),
+  weight: decimal("weight", { precision: 5, scale: 2 }),
+  height: decimal("height", { precision: 4, scale: 2 }),
   bmi: decimal("bmi", { precision: 5, scale: 2 }),
   spo2WithO2: integer("spo2_with_o2"),
   spo2WithoutO2: integer("spo2_without_o2"),
@@ -258,6 +260,13 @@ export const insertUserSchema = createInsertSchema(users).omit({
 
 export const insertPatientSchema = createInsertSchema(patients, {
   // Coerce numbers to strings for decimal fields
+  weight: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
+  height: z.coerce.string().optional().or(z.literal("").transform(() => undefined))
+    .refine((val) => {
+      if (!val) return true; // Allow empty/undefined
+      const num = parseFloat(val);
+      return !isNaN(num) && num > 0;
+    }, { message: "Height must be greater than 0" }),
   bmi: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
   hemoglobin: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
   hematocrit: z.coerce.string().optional().or(z.literal("").transform(() => undefined)),
