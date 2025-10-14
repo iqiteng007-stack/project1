@@ -65,6 +65,15 @@ Preferred communication style: Simple, everyday language.
 - **Patients**: Comprehensive patient records with medical history, risk factors, and clinical data
   - **Past History Fields**: Previous MI, PCI, CABG, and hospital admission tracking with details
   - **Associated Comorbidities**: CKD, COPD, CVD, PVD, Thyroid disorder, Liver Disease, Malignancy, CTD, Dementia, HIV
+  - **Laboratory Tests**:
+    - **CBC with Differential**: Hemoglobin, Hematocrit, MCV, MCH, MCHC, Total Count, Neutrophils, Lymphocytes, Monocytes, Eosinophils, Basophils, Platelet Count, MPV
+    - **Enhanced ECHO**: IVSd, LVPWd, LVIDd, LVIDs, LVEF, Left Atrium, Aorta, ACS, Wall Motion, Valve Status, Shunts
+    - **Thyroid Function**: FT3, FT4, TSH
+    - **Iron Studies**: Serum Iron, Serum Ferritin, TIBC, TSAT
+    - **Bone/Mineral Tests**: Serum Calcium, Serum Phosphate, iPTH
+    - **Kidney Function**: Blood Urea, Serum Uric Acid
+    - **Vascular Studies**: CIMT (Right and Left carotid intima-media thickness)
+    - All decimal fields use precision 4, scale 2 for medical accuracy
 - **Reports**: Generated reports and analytics
 - **Sessions**: Secure session storage for authentication
 
@@ -110,9 +119,9 @@ Preferred communication style: Simple, everyday language.
 - **Status**: Fully implemented using Web Speech API
 - **Browser Support**: Chrome, Edge, Safari (requires browser with Web Speech API support)
 - **Comprehensive Field Support**:
-  - **Text Fields**: Name, address/residence, phone/mobile, occupation, registration number, diagnosis, complaints, symptom duration, ECG findings, lung findings, precordium findings
-  - **Numeric Fields**: Age, pulse, SPO2, hemoglobin, hematocrit, platelet count
-  - **Decimal Fields**: BMI, hemoglobin, hematocrit
+  - **Text Fields**: Name, address/residence, phone/mobile, occupation, registration number, diagnosis, complaints, symptom duration, ECG findings, lung findings, precordium findings, wall motion
+  - **Numeric Fields**: Age, pulse, SPO2, platelet count, MCV, LVPWd, LVIDs, Aorta, ACS
+  - **Decimal Fields**: BMI, hemoglobin, hematocrit, MCH, MCHC, neutrophils, lymphocytes, monocytes, eosinophils, basophils, MPV, FT3, FT4, TSH, serum iron, serum ferritin, TIBC, TSAT, serum calcium, serum phosphate, iPTH, blood urea, serum uric acid, CIMT right, CIMT left
   - **Blood Pressure**: Special "120/80" format parsing for systolic/diastolic
   - **Yes/No Radio Buttons**: Hypertension, diabetes mellitus, dyslipidemia, family history CAD, rheumatic fever, physical inactivity, consanguinity, recurrent RTI, failure to thrive, past hospital admission
   - **Single Checkboxes**: Previous MI, PCI, CABG
