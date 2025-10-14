@@ -1315,7 +1315,7 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
           {/* CBC */}
           <div className="mb-6">
             <h4 className="font-medium mb-3">Complete Blood Count (CBC)</h4>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-3">
               <FormField
                 control={form.control}
                 name="hemoglobin"
@@ -1383,6 +1383,52 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
               
               <FormField
                 control={form.control}
+                name="mch"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>MCH (pg)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        step="0.1" 
+                        placeholder="pg" 
+                        {...field}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                        readOnly={isViewMode}
+                        data-testid="input-mch"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="mchc"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>MCHC (g/dL)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        step="0.1" 
+                        placeholder="g/dL" 
+                        {...field}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                        readOnly={isViewMode}
+                        data-testid="input-mchc"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-7 gap-4">
+              <FormField
+                control={form.control}
                 name="totalCount"
                 render={({ field }) => (
                   <FormItem>
@@ -1404,6 +1450,116 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
               
               <FormField
                 control={form.control}
+                name="neutrophils"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>N (%)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        step="0.1" 
+                        placeholder="%" 
+                        {...field}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                        readOnly={isViewMode}
+                        data-testid="input-neutrophils"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="lymphocytes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>L (%)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        step="0.1" 
+                        placeholder="%" 
+                        {...field}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                        readOnly={isViewMode}
+                        data-testid="input-lymphocytes"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="monocytes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>M (%)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        step="0.1" 
+                        placeholder="%" 
+                        {...field}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                        readOnly={isViewMode}
+                        data-testid="input-monocytes"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="eosinophils"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>E (%)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        step="0.1" 
+                        placeholder="%" 
+                        {...field}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                        readOnly={isViewMode}
+                        data-testid="input-eosinophils"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="basophils"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>B (%)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        step="0.1" 
+                        placeholder="%" 
+                        {...field}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                        readOnly={isViewMode}
+                        data-testid="input-basophils"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
                 name="plateletCount"
                 render={({ field }) => (
                   <FormItem>
@@ -1416,6 +1572,28 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                         onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
                         readOnly={isViewMode}
                         data-testid="input-platelet-count"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="mpv"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>MPV (fL)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        step="0.1" 
+                        placeholder="fL" 
+                        {...field}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                        readOnly={isViewMode}
+                        data-testid="input-mpv"
                       />
                     </FormControl>
                     <FormMessage />
@@ -1473,17 +1651,17 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                   
                   <FormField
                     control={form.control}
-                    name="leftAtrium"
+                    name="lvpwd"
                     render={({ field }) => (
                       <FormItem>
                         <FormControl>
                           <Input 
-                            placeholder="LA (mm)" 
+                            placeholder="LVPWd (mm)" 
                             type="number"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
                             readOnly={isViewMode}
-                            data-testid="input-left-atrium"
+                            data-testid="input-lvpwd"
                           />
                         </FormControl>
                         <FormMessage />
@@ -1492,7 +1670,7 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                   />
                 </div>
                 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <FormField
                     control={form.control}
                     name="lvidd"
@@ -1506,6 +1684,26 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                             onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
                             readOnly={isViewMode}
                             data-testid="input-lvidd"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="lvids"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Input 
+                            placeholder="LVIDs (mm)" 
+                            type="number"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                            readOnly={isViewMode}
+                            data-testid="input-lvids"
                           />
                         </FormControl>
                         <FormMessage />
@@ -1533,6 +1731,86 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                     )}
                   />
                 </div>
+                
+                <div className="grid grid-cols-3 gap-2">
+                  <FormField
+                    control={form.control}
+                    name="leftAtrium"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Input 
+                            placeholder="LA (mm)" 
+                            type="number"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                            readOnly={isViewMode}
+                            data-testid="input-left-atrium"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="aorta"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Input 
+                            placeholder="Ao (mm)" 
+                            type="number"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                            readOnly={isViewMode}
+                            data-testid="input-aorta"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="acs"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Input 
+                            placeholder="ACS (mm)" 
+                            type="number"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                            readOnly={isViewMode}
+                            data-testid="input-acs"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                
+                <FormField
+                  control={form.control}
+                  name="wallMotion"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Input 
+                          placeholder="Wall Motion" 
+                          {...field} 
+                          readOnly={isViewMode}
+                          data-testid="input-wall-motion"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 
                 <FormField
                   control={form.control}
@@ -1711,7 +1989,7 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
 
             <div>
               <h4 className="font-medium mb-3">Cardiac Markers & Additional Tests</h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <FormField
                   control={form.control}
                   name="ntProBNP"
@@ -1773,12 +2051,279 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                     </FormItem>
                   )}
                 />
+                
+                <FormField
+                  control={form.control}
+                  name="bloodUrea"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Blood Urea (mg/dL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-blood-urea"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="serumUricAcid"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>S. Uric Acid (mg/dL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-serum-uric-acid"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-medium mb-3">Thyroid Function Tests</h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="ft3"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>FT3 (pg/mL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.01" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-ft3"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="ft4"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>FT4 (ng/dL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.01" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-ft4"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="tsh"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>TSH (μIU/mL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.001" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-tsh"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-medium mb-3">Iron Studies</h4>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <FormField
+                  control={form.control}
+                  name="serumIron"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>S. Fe (μg/dL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-serum-iron"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="serumFerritin"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>S. Ferritin (ng/mL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-serum-ferritin"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="tibc"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>TIBC (μg/dL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-tibc"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="tsat"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>TSAT (%)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-tsat"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-medium mb-3">Bone/Mineral Tests</h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="serumCalcium"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>S. Ca+2 (mg/dL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-serum-calcium"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="serumPhosphate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>S. PO4-2 (mg/dL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-serum-phosphate"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="iPTH"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>iPTH (pg/mL)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                          readOnly={isViewMode}
+                          data-testid="input-ipth"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
             </div>
 
             <div>
               <h4 className="font-medium mb-3">Additional Tests</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <FormField
                   control={form.control}
                   name="chestXray"
@@ -1799,6 +2344,55 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                   )}
                 />
                 
+                <div className="space-y-2">
+                  <FormLabel>CIMT (Carotid Intima-Media Thickness)</FormLabel>
+                  <div className="grid grid-cols-2 gap-2">
+                    <FormField
+                      control={form.control}
+                      name="cimtRight"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              step="0.01" 
+                              placeholder="R (mm)"
+                              {...field}
+                              onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                              readOnly={isViewMode}
+                              data-testid="input-cimt-right"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="cimtLeft"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              step="0.01" 
+                              placeholder="L (mm)"
+                              {...field}
+                              onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                              readOnly={isViewMode}
+                              data-testid="input-cimt-left"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="exerciseToleranceTest"
