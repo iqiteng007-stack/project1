@@ -91,10 +91,51 @@ const FIELD_MAPPINGS: Record<string, { field: string; example: string; type: str
   'symptom duration': { field: 'symptomDuration', example: 'Symptom duration: 2 weeks', type: 'text' },
   'duration': { field: 'symptomDuration', example: 'Duration: 3 months', type: 'text' },
   
-  // Lab Values
+  // Lab Values - CBC
   'hemoglobin': { field: 'hemoglobin', example: 'Hemoglobin: 12.5', type: 'decimal' },
   'hematocrit': { field: 'hematocrit', example: 'Hematocrit: 40.5', type: 'decimal' },
+  'mcv': { field: 'mcv', example: 'MCV: 85', type: 'number' },
+  'mch': { field: 'mch', example: 'MCH: 28.5', type: 'decimal' },
+  'mchc': { field: 'mchc', example: 'MCHC: 33.5', type: 'decimal' },
+  'neutrophils': { field: 'neutrophils', example: 'Neutrophils: 60.5', type: 'decimal' },
+  'lymphocytes': { field: 'lymphocytes', example: 'Lymphocytes: 30.2', type: 'decimal' },
+  'monocytes': { field: 'monocytes', example: 'Monocytes: 5.5', type: 'decimal' },
+  'eosinophils': { field: 'eosinophils', example: 'Eosinophils: 2.5', type: 'decimal' },
+  'basophils': { field: 'basophils', example: 'Basophils: 0.5', type: 'decimal' },
   'platelet': { field: 'plateletCount', example: 'Platelet: 250000', type: 'number' },
+  'mpv': { field: 'mpv', example: 'MPV: 9.5', type: 'decimal' },
+  
+  // ECHO
+  'lvpwd': { field: 'lvpwd', example: 'LVPWd: 10', type: 'number' },
+  'lvids': { field: 'lvids', example: 'LVIDs: 32', type: 'number' },
+  'aorta': { field: 'aorta', example: 'Aorta: 30', type: 'number' },
+  'acs': { field: 'acs', example: 'ACS: 25', type: 'number' },
+  'wall motion': { field: 'wallMotion', example: 'Wall motion: Normal', type: 'text' },
+  
+  // Thyroid Function
+  'ft3': { field: 'ft3', example: 'FT3: 3.5', type: 'decimal' },
+  'ft4': { field: 'ft4', example: 'FT4: 1.2', type: 'decimal' },
+  'tsh': { field: 'tsh', example: 'TSH: 2.5', type: 'decimal' },
+  
+  // Iron Studies
+  'serum iron': { field: 'serumIron', example: 'Serum iron: 80.5', type: 'decimal' },
+  'serum ferritin': { field: 'serumFerritin', example: 'Serum ferritin: 150.5', type: 'decimal' },
+  'tibc': { field: 'tibc', example: 'TIBC: 350.5', type: 'decimal' },
+  'tsat': { field: 'tsat', example: 'TSAT: 25.5', type: 'decimal' },
+  
+  // Bone/Mineral Tests
+  'serum calcium': { field: 'serumCalcium', example: 'Serum calcium: 9.5', type: 'decimal' },
+  'serum phosphate': { field: 'serumPhosphate', example: 'Serum phosphate: 3.5', type: 'decimal' },
+  'ipth': { field: 'iPTH', example: 'iPTH: 45.5', type: 'decimal' },
+  
+  // Kidney Tests
+  'blood urea': { field: 'bloodUrea', example: 'Blood urea: 35.5', type: 'decimal' },
+  'serum uric acid': { field: 'serumUricAcid', example: 'Serum uric acid: 6.5', type: 'decimal' },
+  'uric acid': { field: 'serumUricAcid', example: 'Uric acid: 6.5', type: 'decimal' },
+  
+  // CIMT
+  'cimt right': { field: 'cimtRight', example: 'CIMT right: 0.65', type: 'decimal' },
+  'cimt left': { field: 'cimtLeft', example: 'CIMT left: 0.68', type: 'decimal' },
   
   // Findings
   'ecg': { field: 'ecgFindings', example: 'ECG: Normal sinus rhythm', type: 'text' },
