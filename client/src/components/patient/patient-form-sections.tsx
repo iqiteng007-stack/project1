@@ -676,6 +676,34 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
               
               <FormField
                 control={form.control}
+                name="adversePregnancyOutcome"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Adverse Pregnancy Outcome</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        value={field.value?.toString()}
+                        onValueChange={(value) => field.onChange(value === "true")}
+                        className="flex space-x-4"
+                        disabled={isViewMode}
+                      >
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="true" id="apo-yes" data-testid="radio-adverse-pregnancy-yes" />
+                          <label htmlFor="apo-yes">Yes</label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="false" id="apo-no" data-testid="radio-adverse-pregnancy-no" />
+                          <label htmlFor="apo-no">No</label>
+                        </div>
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
                 name="birthHistory"
                 render={({ field }) => (
                   <FormItem>

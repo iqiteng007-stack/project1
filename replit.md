@@ -63,6 +63,7 @@ Preferred communication style: Simple, everyday language.
 ## Key Data Models
 - **Users**: Role-based user management with profile information, mobile number verification for doctors, and BMDC registration number tracking
 - **Patients**: Comprehensive patient records with medical history, risk factors, and clinical data
+  - **Risk Factors**: Hypertension, Diabetes Mellitus, Dyslipidemia, Smoking Status, Alcohol History, Other Tobacco Products, Family History CAD, Rheumatic Fever, Physical Inactivity, Consanguinity, Adverse Pregnancy Outcome, Birth History
   - **Past History Fields**: Previous MI, PCI, CABG, and hospital admission tracking with details
   - **Associated Comorbidities**: CKD, COPD, CVD, PVD, Thyroid disorder, Liver Disease, Malignancy, CTD, Dementia, HIV
   - **Laboratory Tests**:

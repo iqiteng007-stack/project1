@@ -92,6 +92,7 @@ export const patients = pgTable("patients", {
   rheumaticFever: boolean("rheumatic_fever"),
   physicalInactivity: boolean("physical_inactivity"),
   consanguinity: boolean("consanguinity"),
+  adversePregnancyOutcome: boolean("adverse_pregnancy_outcome"),
   birthHistory: varchar("birth_history", { enum: ["term", "preterm", "nicu"] }),
   
   // Clinical Presentation
