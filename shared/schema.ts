@@ -211,6 +211,9 @@ export const patients = pgTable("patients", {
   diagnosis: text("diagnosis").notNull(),
   treatmentPlan: text("treatment_plan").notNull(),
   
+  // Additional Notes
+  note: text("note"),
+  
   // Images and Documents
   patientPhoto: text("patient_photo"),
   medicalReports: jsonb("medical_reports"),

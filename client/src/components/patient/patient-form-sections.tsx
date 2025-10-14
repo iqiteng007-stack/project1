@@ -2562,6 +2562,27 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
             
             <FormField
               control={form.control}
+              name="note"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Note</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Enter additional notes or comments..." 
+                      rows={4} 
+                      {...field} 
+                      value={field.value || ""}
+                      readOnly={isViewMode}
+                      data-testid="textarea-note"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
               name="status"
               render={({ field }) => (
                 <FormItem>

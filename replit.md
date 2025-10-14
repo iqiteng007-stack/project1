@@ -74,6 +74,7 @@ Preferred communication style: Simple, everyday language.
     - **Kidney Function**: Blood Urea, Serum Uric Acid
     - **Vascular Studies**: CIMT (Right and Left carotid intima-media thickness)
     - All decimal fields use precision 4, scale 2 for medical accuracy
+  - **Additional Fields**: General "Note" text field for miscellaneous observations and comments
 - **Reports**: Generated reports and analytics
 - **Sessions**: Secure session storage for authentication
 
