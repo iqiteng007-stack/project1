@@ -1,6 +1,6 @@
 import { UseFormReturn } from "react-hook-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -1198,7 +1198,7 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                     <Input 
                       type="number" 
                       step="0.01" 
-                      placeholder="0.0" 
+                      placeholder="e.g., 70" 
                       {...field}
                       onChange={(e) => {
                         const value = e.target.value;
@@ -1217,6 +1217,9 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                       data-testid="input-weight"
                     />
                   </FormControl>
+                  <FormDescription className="text-xs text-muted-foreground">
+                    Enter weight in kilograms (e.g., 70)
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -1232,7 +1235,7 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                     <Input 
                       type="number" 
                       step="0.01" 
-                      placeholder="0.00" 
+                      placeholder="e.g., 1.75" 
                       {...field}
                       onChange={(e) => {
                         const value = e.target.value;
@@ -1251,6 +1254,9 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                       data-testid="input-height"
                     />
                   </FormControl>
+                  <FormDescription className="text-xs text-muted-foreground">
+                    Enter height in meters (e.g., 1.75 for 175cm)
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
