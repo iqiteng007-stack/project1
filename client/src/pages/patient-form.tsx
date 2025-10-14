@@ -11,7 +11,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { PatientFormSections } from "@/components/patient/patient-form-sections";
-import { VoiceInput } from "@/components/patient/voice-input";
 import { Save, Printer, RotateCcw, Check, ArrowLeft } from "lucide-react";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Patient, User, medicalReportFileSchema } from "@shared/schema";
@@ -327,11 +326,6 @@ export default function PatientForm() {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-6 md:space-y-8">
-          {/* Voice Input - only show when creating or editing */}
-          {(!id || isEditMode) && (
-            <VoiceInput form={form} />
-          )}
-          
           <PatientFormSections form={form} isViewMode={!!(id && !isEditMode)} />
 
           {/* Form Actions */}
