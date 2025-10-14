@@ -12,7 +12,6 @@ import { X, Plus, Upload, FileImage, Trash2, Eye } from "lucide-react";
 import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { VoiceTextButton } from "@/components/ui/voice-text-button";
 
 interface PatientFormSectionsProps {
   form: UseFormReturn<any>;
@@ -2629,20 +2628,7 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
               name="diagnosis"
               render={({ field }) => (
                 <FormItem>
-                  <div className="flex items-center justify-between">
-                    <FormLabel>Diagnosis / Clinical Impression *</FormLabel>
-                    {!isViewMode && (
-                      <VoiceTextButton
-                        onTranscript={(text) => {
-                          const currentValue = field.value || "";
-                          const newValue = currentValue 
-                            ? `${currentValue} ${text}` 
-                            : text;
-                          field.onChange(newValue);
-                        }}
-                      />
-                    )}
-                  </div>
+                  <FormLabel>Diagnosis / Clinical Impression *</FormLabel>
                   <FormControl>
                     <Textarea 
                       placeholder="Enter complete diagnosis and clinical impression..." 
