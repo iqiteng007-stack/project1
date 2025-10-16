@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -41,7 +41,6 @@ export default function FormsEditor() {
   const { toast } = useToast();
   const [editingForm, setEditingForm] = useState<FormDef | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [sections, setSections] = useState<FormSection[]>([]);
 
   const { data: forms = [], isLoading } = useQuery<FormDef[]>({
     queryKey: ["/api/forms"],
@@ -62,6 +61,12 @@ export default function FormsEditor() {
     }
   });
 
+  const { fields: sections, append: appendSection, remove: removeSection, update: updateSection } = useFieldArray({
+    control: form.control,
+    name: "sections",
+    keyName: "fieldKey" // Use different key to avoid conflict with section.id
+  });
+
   const createMutation = useMutation({
     mutationFn: async (data: FormDef) => {
       const res = await apiRequest("POST", "/api/forms", data);
@@ -72,7 +77,6 @@ export default function FormsEditor() {
       toast({ title: "Success", description: "Form created successfully" });
       setIsDialogOpen(false);
       form.reset();
-      setSections([]);
     },
     onError: (error: any) => {
       toast({ variant: "destructive", title: "Error", description: error.message || "Failed to create form" });
@@ -90,7 +94,6 @@ export default function FormsEditor() {
       setIsDialogOpen(false);
       setEditingForm(null);
       form.reset();
-      setSections([]);
     },
     onError: (error: any) => {
       toast({ variant: "destructive", title: "Error", description: error.message || "Failed to update form" });
@@ -112,18 +115,16 @@ export default function FormsEditor() {
   });
 
   const onSubmit = (data: FormDef) => {
-    const formData = { ...data, sections };
     if (editingForm) {
-      updateMutation.mutate({ id: editingForm.id, data: formData });
+      updateMutation.mutate({ id: editingForm.id, data });
     } else {
-      createMutation.mutate(formData);
+      createMutation.mutate(data);
     }
   };
 
   const handleEdit = (formDef: FormDef) => {
     setEditingForm(formDef);
     form.reset(formDef);
-    setSections(formDef.sections || []);
     setIsDialogOpen(true);
   };
 
@@ -136,43 +137,36 @@ export default function FormsEditor() {
       enabled: true,
       sections: []
     });
-    setSections([]);
     setIsDialogOpen(true);
   };
 
-  const addSection = () => {
+  const addNewSection = () => {
     const newSection: FormSection = {
       id: `section_${Date.now()}`,
       name: "New Section",
       order: sections.length + 1,
       fields: []
     };
-    setSections([...sections, newSection]);
-  };
-
-  const updateSection = (index: number, updates: Partial<FormSection>) => {
-    const updated = [...sections];
-    updated[index] = { ...updated[index], ...updates };
-    setSections(updated);
-  };
-
-  const removeSection = (index: number) => {
-    setSections(sections.filter((_, i) => i !== index));
+    appendSection(newSection);
   };
 
   const addFieldToSection = (sectionIndex: number) => {
     const fieldName = prompt("Enter field name:");
     if (fieldName) {
-      const updated = [...sections];
-      updated[sectionIndex].fields = [...updated[sectionIndex].fields, fieldName];
-      setSections(updated);
+      const current = sections[sectionIndex];
+      updateSection(sectionIndex, {
+        ...current,
+        fields: [...current.fields, fieldName]
+      });
     }
   };
 
   const removeFieldFromSection = (sectionIndex: number, fieldIndex: number) => {
-    const updated = [...sections];
-    updated[sectionIndex].fields = updated[sectionIndex].fields.filter((_, i) => i !== fieldIndex);
-    setSections(updated);
+    const current = sections[sectionIndex];
+    updateSection(sectionIndex, {
+      ...current,
+      fields: current.fields.filter((_, i) => i !== fieldIndex)
+    });
   };
 
   return (
@@ -281,7 +275,7 @@ export default function FormsEditor() {
                 <div className="space-y-4 border-t pt-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-semibold">Form Sections</h3>
-                    <Button type="button" variant="outline" size="sm" onClick={addSection} data-testid="button-add-section">
+                    <Button type="button" variant="outline" size="sm" onClick={addNewSection} data-testid="button-add-section">
                       <Plus className="h-4 w-4 mr-2" />
                       Add Section
                     </Button>
@@ -292,7 +286,7 @@ export default function FormsEditor() {
                   ) : (
                     <Accordion type="single" collapsible className="w-full">
                       {sections.map((section, index) => (
-                        <AccordionItem key={section.id} value={section.id}>
+                        <AccordionItem key={(section as any).fieldKey} value={(section as any).fieldKey}>
                           <AccordionTrigger className="hover:no-underline">
                             <div className="flex items-center gap-2">
                               <GripVertical className="h-4 w-4 text-muted-foreground" />
@@ -304,20 +298,20 @@ export default function FormsEditor() {
                             <div className="grid grid-cols-3 gap-2">
                               <Input
                                 value={section.id}
-                                onChange={(e) => updateSection(index, { id: e.target.value })}
+                                onChange={(e) => updateSection(index, { ...section, id: e.target.value })}
                                 placeholder="Section ID"
                                 data-testid={`input-section-id-${index}`}
                               />
                               <Input
                                 value={section.name}
-                                onChange={(e) => updateSection(index, { name: e.target.value })}
+                                onChange={(e) => updateSection(index, { ...section, name: e.target.value })}
                                 placeholder="Section Name"
                                 data-testid={`input-section-name-${index}`}
                               />
                               <Input
                                 type="number"
                                 value={section.order}
-                                onChange={(e) => updateSection(index, { order: parseInt(e.target.value) })}
+                                onChange={(e) => updateSection(index, { ...section, order: parseInt(e.target.value) })}
                                 placeholder="Order"
                                 data-testid={`input-section-order-${index}`}
                               />

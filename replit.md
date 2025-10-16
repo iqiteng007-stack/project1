@@ -58,6 +58,31 @@ Preferred communication style: Simple, everyday language.
 - **Configuration Data**: Departments, forms, features, and system settings stored in JSON format for easy modification
 - **Module Structure**: Each module in `/server/modules/` exports route registration functions that are automatically loaded on startup
 
+## Admin Panel (Added October 16, 2025)
+A comprehensive admin interface accessible at `/admin` for super administrators to manage system configuration:
+
+**Dashboard** (`/admin`) - Navigation hub with cards for each configuration area
+**Departments Editor** (`/admin/departments`) - Full CRUD for departments:
+- Create/edit/delete departments
+- Configure hospital name, visit days, report types
+- Enable/disable departments
+- Inline validation with Zod schemas
+
+**Forms Editor** (`/admin/forms`) - Dynamic form builder:
+- Create/edit/delete form definitions
+- Add/remove form sections with custom order
+- Manage field lists for each section
+- Associate forms with departments
+- Visual section management with accordion UI
+
+**Feature Manager** (`/admin/features` & `/admin/settings`) - System configuration:
+- Toggle feature flags (voice recognition, BMI calculation, file upload, etc.)
+- Configure system settings (session timeout, password requirements, page size)
+- View feature descriptions and metadata
+- Real-time updates without server restart
+
+All admin pages are protected with super_admin role checks and use shadcn/ui components with React Hook Form and TanStack Query.
+
 ## Key Features
 - **Voice Recognition for Patient Forms**: Fully implemented using Web Speech API for hands-free data entry across various field types (text, numeric, decimal, checkboxes, dropdowns). Features smart parsing, case-insensitivity, and local processing for privacy.
 - **BMI Auto-Calculation**: Real-time BMI calculation based on user-entered weight (kg) and height (m), stored in the database.
