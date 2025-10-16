@@ -14,52 +14,45 @@
   ],
   "forms": [
     {
-      "id": "patient_form",
-      "name": "Patient Registration Form",
-      "departmentId": "cardiology",
-      "enabled": true,
-      "sections": [
+      "id": "appointment",
+      "name": "Appointment",
+      "fields": [
         {
-          "id": "patient_info",
-          "name": "Patient Information",
-          "order": 1,
-          "fields": ["registrationNo", "visitDate", "visitDay"]
+          "label": "Name",
+          "type": "text",
+          "required": true
         },
         {
-          "id": "basic_info",
-          "name": "Basic Information",
-          "order": 2,
-          "fields": ["name", "age", "gender", "address", "phone", "occupation", "referredFrom"]
+          "label": "Email",
+          "type": "email",
+          "required": false
         },
         {
-          "id": "risk_factors",
-          "name": "Risk Factors",
-          "order": 3,
-          "fields": ["hypertension", "diabetesMellitus", "dyslipidemia", "smokingStatus", "familyHistoryCAD", "rheumaticFever", "physicalInactivity", "consanguinity", "birthHistory"]
+          "label": "Department",
+          "type": "select",
+          "required": true,
+          "options": ["Cardiology", "Medicine"]
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "name": "Contact Form",
+      "fields": [
+        {
+          "label": "Full Name",
+          "type": "text",
+          "required": true
         },
         {
-          "id": "clinical_presentation",
-          "name": "Clinical Presentation",
-          "order": 4,
-          "fields": ["chiefComplaint", "symptomDuration", "recurrentRTI", "failureToThrive", "badl"]
+          "label": "Phone Number",
+          "type": "tel",
+          "required": true
         },
         {
-          "id": "examination",
-          "name": "Clinical Examination",
-          "order": 5,
-          "fields": ["pulse", "pulseRhythm", "systolicBP", "diastolicBP", "weight", "height", "bmi", "spo2WithO2", "spo2WithoutO2", "anemia", "cyanosis", "clubbing", "edema"]
-        },
-        {
-          "id": "investigations",
-          "name": "Laboratory Investigations",
-          "order": 6,
-          "fields": ["hemoglobin", "hematocrit", "totalWBC", "neutrophils", "lymphocytes", "platelets", "esr", "crp", "tsh", "t3", "t4", "serumIron", "ferritin", "calcium", "phosphate", "creatinine", "urea", "egfr"]
-        },
-        {
-          "id": "diagnosis",
-          "name": "Diagnosis & Treatment",
-          "order": 7,
-          "fields": ["diagnosis", "treatmentPlan"]
+          "label": "Message",
+          "type": "textarea",
+          "required": false
         }
       ]
     }

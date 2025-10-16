@@ -3,19 +3,17 @@ import { configManager, type Form } from "../config/configManager";
 import { isAuthenticated } from "../replitAuth";
 import { z } from "zod";
 
-const formSectionSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  order: z.number().int().positive(),
-  fields: z.array(z.string())
+const fieldSchema = z.object({
+  label: z.string().min(1),
+  type: z.enum(["text", "email", "number", "select", "checkbox", "textarea", "date", "tel"]),
+  required: z.boolean().optional().default(false),
+  options: z.array(z.string()).optional()
 });
 
 const formSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  departmentId: z.string().min(1),
-  enabled: z.boolean(),
-  sections: z.array(formSectionSchema)
+  fields: z.array(fieldSchema)
 });
 
 const updateFormSchema = formSchema.partial().omit({ id: true });
@@ -23,24 +21,11 @@ const updateFormSchema = formSchema.partial().omit({ id: true });
 export function registerFormRoutes(app: Express) {
   /**
    * GET /api/forms
-   * Get all forms, optionally filtered by department
+   * Get all forms
    */
   app.get('/api/forms', async (req, res) => {
     try {
-      const { departmentId, enabled } = req.query;
-      
-      let forms: Form[];
-      
-      if (departmentId) {
-        forms = configManager.getFormsByDepartment(departmentId as string);
-      } else {
-        forms = configManager.getForms();
-      }
-      
-      if (enabled === 'true') {
-        forms = forms.filter(form => form.enabled);
-      }
-      
+      const forms = configManager.getForms();
       res.json(forms);
     } catch (error) {
       console.error("Error fetching forms:", error);
@@ -88,12 +73,6 @@ export function registerFormRoutes(app: Express) {
         return res.status(400).json({ message: "Form ID already exists" });
       }
       
-      // Verify department exists
-      const department = configManager.getDepartment(validated.departmentId);
-      if (!department) {
-        return res.status(400).json({ message: "Department not found" });
-      }
-      
       configManager.addForm(validated);
       res.status(201).json({ message: "Form created successfully", form: validated });
     } catch (error) {
@@ -119,14 +98,6 @@ export function registerFormRoutes(app: Express) {
 
       const { id } = req.params;
       const validated = updateFormSchema.parse(req.body);
-      
-      // If departmentId is being updated, verify it exists
-      if (validated.departmentId) {
-        const department = configManager.getDepartment(validated.departmentId);
-        if (!department) {
-          return res.status(400).json({ message: "Department not found" });
-        }
-      }
       
       const updated = configManager.updateForm(id, validated);
       
