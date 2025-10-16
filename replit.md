@@ -68,12 +68,13 @@ A comprehensive admin interface accessible at `/admin` for super administrators 
 - Enable/disable departments
 - Inline validation with Zod schemas
 
-**Forms Editor** (`/admin/forms`) - Dynamic form builder:
-- Create/edit/delete form definitions
-- Add/remove form sections with custom order
-- Manage field lists for each section
-- Associate forms with departments
-- Visual section management with accordion UI
+**Forms Editor** (`/admin/forms`) - Dynamic form schema builder (Updated October 16, 2025):
+- Create/edit/delete form definitions with simple schema: `{ id, name, fields[] }`
+- Each field supports: `{ label, type, required?, options? }`
+- Supported field types: text, email, number, select, checkbox, textarea, date, tel
+- Inline field editor with type selection and options for select fields
+- React Hook Form with useFieldArray for dynamic field management
+- Real-time validation with Zod schemas
 
 **Feature Manager** (`/admin/features` & `/admin/settings`) - System configuration:
 - Toggle feature flags (voice recognition, BMI calculation, file upload, etc.)
