@@ -15,6 +15,10 @@ import PatientForm from "@/pages/patient-form";
 import PatientDetail from "@/pages/patient-detail";
 import Reports from "@/pages/reports";
 import UserManagement from "@/pages/user-management";
+import AdminDashboard from "@/pages/admin/Dashboard";
+import DepartmentsEditor from "@/pages/admin/DepartmentsEditor";
+import FormsEditor from "@/pages/admin/FormsEditor";
+import FeatureManager from "@/pages/admin/FeatureManager";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -40,6 +44,11 @@ function Router() {
           <Route path="/patient-form/:id" component={PatientForm} />
           <Route path="/reports" component={Reports} />
           <Route path="/user-management" component={UserManagement} />
+          <Route path="/admin" component={AdminDashboard} />
+          <Route path="/admin/departments" component={DepartmentsEditor} />
+          <Route path="/admin/forms" component={FormsEditor} />
+          <Route path="/admin/features" component={FeatureManager} />
+          <Route path="/admin/settings" component={FeatureManager} />
         </>
       )}
       <Route component={NotFound} />

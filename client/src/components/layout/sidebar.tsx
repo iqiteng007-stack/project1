@@ -39,7 +39,7 @@ const menuItems = [
     title: "Administration",
     items: [
       { label: "Users", path: "/user-management", icon: Shield, roles: ["super_admin"] },
-      { label: "System", path: "/system-settings", icon: Settings, roles: ["super_admin"] },
+      { label: "Admin Panel", path: "/admin", icon: Settings, roles: ["super_admin"] },
     ]
   }
 ];
