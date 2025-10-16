@@ -21,6 +21,7 @@ Preferred communication style: Simple, everyday language.
 - **Authentication**: Custom Passport.js local strategy
 - **Session Management**: Express sessions with PostgreSQL storage
 - **API Design**: RESTful with role-based access control
+- **Modular Architecture**: Auto-loading module system with dynamic configuration from JSON files
 
 ## Database
 - **ORM**: Drizzle ORM (PostgreSQL dialect)
@@ -45,6 +46,17 @@ Preferred communication style: Simple, everyday language.
 - **Patients**: Comprehensive records including medical history, risk factors, comorbidities, and detailed laboratory tests. All medical decimal fields use precision 4, scale 2.
 - **Reports**: Generated analytics.
 - **Sessions**: Secure session storage.
+
+## Dynamic Configuration System (Added October 16, 2025)
+- **Config Manager**: Centralized configuration management via `server/config/configManager.ts` reading from `server/config/data.json`
+- **Modular Routes**: Auto-loading module system (`server/modules/loader.ts`) that dynamically discovers and registers route modules
+- **API Endpoints**:
+  - `/api/departments` - CRUD operations for department management (admin only for mutations)
+  - `/api/forms` - CRUD operations for form definitions (admin only for mutations)
+  - `/api/features` - Feature flag management (admin only for updates)
+  - `/api/settings` - System settings management (admin only)
+- **Configuration Data**: Departments, forms, features, and system settings stored in JSON format for easy modification
+- **Module Structure**: Each module in `/server/modules/` exports route registration functions that are automatically loaded on startup
 
 ## Key Features
 - **Voice Recognition for Patient Forms**: Fully implemented using Web Speech API for hands-free data entry across various field types (text, numeric, decimal, checkboxes, dropdowns). Features smart parsing, case-insensitivity, and local processing for privacy.
