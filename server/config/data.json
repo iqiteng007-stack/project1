@@ -8,65 +8,58 @@
       "enabled": true,
       "logoPath": "/assets/logo.png",
       "bannerPath": "/assets/banner.png",
-      "visitDays": [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday"
-      ],
-      "reportTypes": [
-        "weekly_summary",
-        "patient_records",
-        "diagnosis_stats",
-        "treatment_outcomes",
-        "financial_summary"
-      ]
+      "visitDays": ["Sunday", "Monday", "Tuesday", "Wednesday"],
+      "reportTypes": ["weekly_summary", "patient_records", "diagnosis_stats", "treatment_outcomes", "financial_summary"]
     }
   ],
   "forms": [
     {
-      "id": "appointment",
-      "name": "Appointment",
-      "fields": [
+      "id": "patient_form",
+      "name": "Patient Registration Form",
+      "departmentId": "cardiology",
+      "enabled": true,
+      "sections": [
         {
-          "label": "Name",
-          "type": "text",
-          "required": true
+          "id": "patient_info",
+          "name": "Patient Information",
+          "order": 1,
+          "fields": ["registrationNo", "visitDate", "visitDay"]
         },
         {
-          "label": "Email",
-          "type": "email",
-          "required": false
+          "id": "basic_info",
+          "name": "Basic Information",
+          "order": 2,
+          "fields": ["name", "age", "gender", "address", "phone", "occupation", "referredFrom"]
         },
         {
-          "label": "Department",
-          "type": "select",
-          "required": true,
-          "options": [
-            "Cardiology",
-            "Medicine"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "contact",
-      "name": "Contact Form",
-      "fields": [
-        {
-          "label": "Full Name",
-          "type": "text",
-          "required": true
+          "id": "risk_factors",
+          "name": "Risk Factors",
+          "order": 3,
+          "fields": ["hypertension", "diabetesMellitus", "dyslipidemia", "smokingStatus", "familyHistoryCAD", "rheumaticFever", "physicalInactivity", "consanguinity", "birthHistory"]
         },
         {
-          "label": "Phone Number",
-          "type": "tel",
-          "required": true
+          "id": "clinical_presentation",
+          "name": "Clinical Presentation",
+          "order": 4,
+          "fields": ["chiefComplaint", "symptomDuration", "recurrentRTI", "failureToThrive", "badl"]
         },
         {
-          "label": "Message",
-          "type": "textarea",
-          "required": false
+          "id": "examination",
+          "name": "Clinical Examination",
+          "order": 5,
+          "fields": ["pulse", "pulseRhythm", "systolicBP", "diastolicBP", "weight", "height", "bmi", "spo2WithO2", "spo2WithoutO2", "anemia", "cyanosis", "clubbing", "edema"]
+        },
+        {
+          "id": "investigations",
+          "name": "Laboratory Investigations",
+          "order": 6,
+          "fields": ["hemoglobin", "hematocrit", "totalWBC", "neutrophils", "lymphocytes", "platelets", "esr", "crp", "tsh", "t3", "t4", "serumIron", "ferritin", "calcium", "phosphate", "creatinine", "urea", "egfr"]
+        },
+        {
+          "id": "diagnosis",
+          "name": "Diagnosis & Treatment",
+          "order": 7,
+          "fields": ["diagnosis", "treatmentPlan"]
         }
       ]
     }
@@ -90,15 +83,7 @@
       "enabled": true,
       "description": "Upload and manage medical documents",
       "maxFileSize": 10485760,
-      "allowedTypes": [
-        "image/jpeg",
-        "image/jpg",
-        "image/png",
-        "image/gif",
-        "application/pdf",
-        "application/msword",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      ]
+      "allowedTypes": ["image/jpeg", "image/jpg", "image/png", "image/gif", "application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
     },
     {
       "id": "activity_logging",
@@ -127,28 +112,17 @@
         {
           "id": "super_admin",
           "name": "Super Administrator",
-          "permissions": [
-            "all"
-          ]
+          "permissions": ["all"]
         },
         {
           "id": "doctor",
           "name": "Doctor",
-          "permissions": [
-            "create_patient",
-            "view_own_patients",
-            "edit_own_patients",
-            "delete_own_patients",
-            "generate_reports"
-          ]
+          "permissions": ["create_patient", "view_own_patients", "edit_own_patients", "delete_own_patients", "generate_reports"]
         },
         {
           "id": "user",
           "name": "Executive/User",
-          "permissions": [
-            "view_all_patients",
-            "generate_reports"
-          ]
+          "permissions": ["view_all_patients", "generate_reports"]
         }
       ]
     }

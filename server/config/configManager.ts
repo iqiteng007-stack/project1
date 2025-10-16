@@ -14,16 +14,18 @@ export interface Department {
 }
 
 export interface FormField {
-  label: string;
-  type: "text" | "email" | "number" | "select" | "checkbox" | "textarea" | "date" | "tel";
-  required?: boolean;
-  options?: string[];
+  id: string;
+  name: string;
+  order: number;
+  fields: string[];
 }
 
 export interface Form {
   id: string;
   name: string;
-  fields: FormField[];
+  departmentId: string;
+  enabled: boolean;
+  sections: FormField[];
 }
 
 export interface Feature {
@@ -173,6 +175,12 @@ class ConfigManager {
     return this.getForms().find(form => form.id === id);
   }
 
+  /**
+   * Get forms by department
+   */
+  public getFormsByDepartment(departmentId: string): Form[] {
+    return this.getForms().filter(form => form.departmentId === departmentId && form.enabled);
+  }
 
   /**
    * Add a new form

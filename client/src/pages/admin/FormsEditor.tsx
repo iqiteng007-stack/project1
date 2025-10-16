@@ -3,48 +3,41 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import { Trash2, Plus, Save, X } from "lucide-react";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ArrowLeft, FileText, Edit, Plus, Trash2, GripVertical } from "lucide-react";
+import { useLocation } from "wouter";
 
-const fieldTypes = ["text", "email", "number", "select", "checkbox", "textarea", "date", "tel"] as const;
-
-const fieldSchema = z.object({
-  label: z.string().min(1, "Label is required"),
-  type: z.enum(fieldTypes),
-  required: z.boolean().optional().default(false),
-  options: z.array(z.string()).optional(),
+const formSectionSchema = z.object({
+  id: z.string().min(1, "Section ID is required"),
+  name: z.string().min(1, "Section name is required"),
+  order: z.number().int().positive("Order must be positive"),
+  fields: z.array(z.string()).min(1, "At least one field is required")
 });
 
 const formSchema = z.object({
   id: z.string().min(1, "Form ID is required"),
   name: z.string().min(1, "Form name is required"),
-  fields: z.array(fieldSchema),
+  departmentId: z.string().min(1, "Department is required"),
+  enabled: z.boolean(),
+  sections: z.array(formSectionSchema).min(1, "At least one section is required")
 });
 
-type FormField = z.infer<typeof fieldSchema>;
+type FormSection = z.infer<typeof formSectionSchema>;
 type FormDef = z.infer<typeof formSchema>;
 
 export default function FormsEditor() {
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [editingForm, setEditingForm] = useState<FormDef | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -53,19 +46,25 @@ export default function FormsEditor() {
     queryKey: ["/api/forms"],
   });
 
+  const { data: departments = [] } = useQuery<any[]>({
+    queryKey: ["/api/departments"],
+  });
+
   const form = useForm<FormDef>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       id: "",
       name: "",
-      fields: []
+      departmentId: "",
+      enabled: true,
+      sections: []
     }
   });
 
-  const { fields, append: appendField, remove: removeField, update: updateField } = useFieldArray({
+  const { fields: sections, append: appendSection, remove: removeSection, update: updateSection } = useFieldArray({
     control: form.control,
-    name: "fields",
-    keyName: "fieldKey"
+    name: "sections",
+    keyName: "fieldKey" // Use different key to avoid conflict with section.id
   });
 
   const createMutation = useMutation({
@@ -76,15 +75,12 @@ export default function FormsEditor() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/forms"] });
       toast({ title: "Success", description: "Form created successfully" });
-      resetForm();
+      setIsDialogOpen(false);
+      form.reset();
     },
     onError: (error: any) => {
-      toast({ 
-        title: "Error", 
-        description: error.message || "Failed to create form",
-        variant: "destructive" 
-      });
-    },
+      toast({ variant: "destructive", title: "Error", description: error.message || "Failed to create form" });
+    }
   });
 
   const updateMutation = useMutation({
@@ -95,15 +91,13 @@ export default function FormsEditor() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/forms"] });
       toast({ title: "Success", description: "Form updated successfully" });
-      resetForm();
+      setIsDialogOpen(false);
+      setEditingForm(null);
+      form.reset();
     },
     onError: (error: any) => {
-      toast({ 
-        title: "Error", 
-        description: error.message || "Failed to update form",
-        variant: "destructive" 
-      });
-    },
+      toast({ variant: "destructive", title: "Error", description: error.message || "Failed to update form" });
+    }
   });
 
   const deleteMutation = useMutation({
@@ -116,267 +110,337 @@ export default function FormsEditor() {
       toast({ title: "Success", description: "Form deleted successfully" });
     },
     onError: (error: any) => {
-      toast({ 
-        title: "Error", 
-        description: error.message || "Failed to delete form",
-        variant: "destructive" 
-      });
-    },
+      toast({ variant: "destructive", title: "Error", description: error.message || "Failed to delete form" });
+    }
   });
 
   const onSubmit = (data: FormDef) => {
     if (editingForm) {
-      updateMutation.mutate({ id: editingForm.id, data: { name: data.name, fields: data.fields } });
+      updateMutation.mutate({ id: editingForm.id, data });
     } else {
       createMutation.mutate(data);
     }
   };
 
-  const resetForm = () => {
-    form.reset({ id: "", name: "", fields: [] });
-    setEditingForm(null);
-    setIsDialogOpen(false);
-  };
-
-  const startEdit = (formDef: FormDef) => {
+  const handleEdit = (formDef: FormDef) => {
     setEditingForm(formDef);
     form.reset(formDef);
     setIsDialogOpen(true);
   };
 
-  const startCreate = () => {
+  const handleAdd = () => {
     setEditingForm(null);
-    form.reset({ id: "", name: "", fields: [] });
+    form.reset({
+      id: "",
+      name: "",
+      departmentId: "",
+      enabled: true,
+      sections: []
+    });
     setIsDialogOpen(true);
   };
 
-  const addField = () => {
-    appendField({
-      label: "",
-      type: "text",
-      required: false,
-      options: []
-    });
+  const addNewSection = () => {
+    const newSection: FormSection = {
+      id: `section_${Date.now()}`,
+      name: "New Section",
+      order: sections.length + 1,
+      fields: []
+    };
+    appendSection(newSection);
   };
 
-  const deleteForm = (id: string) => {
-    if (confirm("Are you sure you want to delete this form?")) {
-      deleteMutation.mutate(id);
+  const addFieldToSection = (sectionIndex: number) => {
+    const fieldName = prompt("Enter field name:");
+    if (fieldName) {
+      const current = sections[sectionIndex];
+      updateSection(sectionIndex, {
+        ...current,
+        fields: [...current.fields, fieldName]
+      });
     }
   };
 
-  if (isLoading) {
-    return <div className="p-6">Loading...</div>;
-  }
+  const removeFieldFromSection = (sectionIndex: number, fieldIndex: number) => {
+    const current = sections[sectionIndex];
+    updateSection(sectionIndex, {
+      ...current,
+      fields: current.fields.filter((_, i) => i !== fieldIndex)
+    });
+  };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Forms Editor</h1>
-          <p className="text-muted-foreground">Manage form schemas dynamically</p>
+    <div className="container mx-auto p-8 space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => setLocation("/admin")} data-testid="button-back">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold flex items-center gap-2" data-testid="heading-forms">
+              <FileText className="h-8 w-8" />
+              Forms Management
+            </h1>
+            <p className="text-muted-foreground mt-1">Configure form definitions and field structures</p>
+          </div>
         </div>
-        <Button onClick={startCreate} data-testid="button-create-form">
-          <Plus className="h-4 w-4 mr-2" />
-          Create Form
-        </Button>
-      </div>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button onClick={handleAdd} data-testid="button-add-form">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Form
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>{editingForm ? "Edit Form" : "Add New Form"}</DialogTitle>
+              <DialogDescription>
+                {editingForm ? "Update form configuration" : "Create a new form definition"}
+              </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="id"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Form ID *</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="patient_form" disabled={!!editingForm} data-testid="input-form-id" />
+                        </FormControl>
+                        <FormDescription>Unique identifier</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Form Name *</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="Patient Registration Form" data-testid="input-form-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
-      <div className="grid gap-4">
-        {forms.map((formDef) => (
-          <Card key={formDef.id} data-testid={`card-form-${formDef.id}`}>
-            <CardHeader>
-              <div className="flex justify-between items-start">
-                <div>
-                  <CardTitle>{formDef.name}</CardTitle>
-                  <CardDescription>ID: {formDef.id}</CardDescription>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => startEdit(formDef)}
-                    data-testid={`button-edit-${formDef.id}`}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => deleteForm(formDef.id)}
-                    data-testid={`button-delete-${formDef.id}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                {formDef.fields.length} field(s)
-              </p>
-              <div className="mt-2 space-y-1">
-                {formDef.fields.map((field, idx) => (
-                  <div key={idx} className="text-sm flex items-center gap-2">
-                    <span className="font-medium">{field.label}</span>
-                    <span className="text-muted-foreground">({field.type})</span>
-                    {field.required && <span className="text-red-500">*</span>}
+                <FormField
+                  control={form.control}
+                  name="departmentId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Department *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-department">
+                            <SelectValue placeholder="Select department" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {departments.map((dept: any) => (
+                            <SelectItem key={dept.id} value={dept.id}>
+                              {dept.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="enabled"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center gap-2 space-y-0">
+                      <FormControl>
+                        <Checkbox 
+                          checked={field.value} 
+                          onCheckedChange={field.onChange}
+                          data-testid="checkbox-form-enabled"
+                        />
+                      </FormControl>
+                      <FormLabel className="!mt-0 cursor-pointer">Enabled</FormLabel>
+                    </FormItem>
+                  )}
+                />
+
+                <div className="space-y-4 border-t pt-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold">Form Sections</h3>
+                    <Button type="button" variant="outline" size="sm" onClick={addNewSection} data-testid="button-add-section">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Section
+                    </Button>
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+
+                  {sections.length === 0 ? (
+                    <p className="text-sm text-muted-foreground text-center py-4">No sections. Add one to get started.</p>
+                  ) : (
+                    <Accordion type="single" collapsible className="w-full">
+                      {sections.map((section, index) => (
+                        <AccordionItem key={(section as any).fieldKey} value={(section as any).fieldKey}>
+                          <AccordionTrigger className="hover:no-underline">
+                            <div className="flex items-center gap-2">
+                              <GripVertical className="h-4 w-4 text-muted-foreground" />
+                              <span className="font-medium">{section.name}</span>
+                              <Badge variant="outline" className="ml-2">{section.fields.length} fields</Badge>
+                            </div>
+                          </AccordionTrigger>
+                          <AccordionContent className="space-y-3 px-4">
+                            <div className="grid grid-cols-3 gap-2">
+                              <Input
+                                value={section.id}
+                                onChange={(e) => updateSection(index, { ...section, id: e.target.value })}
+                                placeholder="Section ID"
+                                data-testid={`input-section-id-${index}`}
+                              />
+                              <Input
+                                value={section.name}
+                                onChange={(e) => updateSection(index, { ...section, name: e.target.value })}
+                                placeholder="Section Name"
+                                data-testid={`input-section-name-${index}`}
+                              />
+                              <Input
+                                type="number"
+                                value={section.order}
+                                onChange={(e) => updateSection(index, { ...section, order: parseInt(e.target.value) })}
+                                placeholder="Order"
+                                data-testid={`input-section-order-${index}`}
+                              />
+                            </div>
+                            <div>
+                              <div className="flex items-center justify-between mb-2">
+                                <p className="text-sm font-medium">Fields</p>
+                                <Button 
+                                  type="button" 
+                                  variant="outline" 
+                                  size="sm" 
+                                  onClick={() => addFieldToSection(index)}
+                                  data-testid={`button-add-field-${index}`}
+                                >
+                                  <Plus className="h-3 w-3 mr-1" />
+                                  Add Field
+                                </Button>
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                {section.fields.map((field, fieldIndex) => (
+                                  <Badge key={fieldIndex} variant="secondary" className="gap-1">
+                                    {field}
+                                    <button
+                                      type="button"
+                                      onClick={() => removeFieldFromSection(index, fieldIndex)}
+                                      className="ml-1 hover:text-destructive"
+                                      data-testid={`button-remove-field-${index}-${fieldIndex}`}
+                                    >
+                                      ×
+                                    </button>
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                            <Button 
+                              type="button" 
+                              variant="destructive" 
+                              size="sm" 
+                              onClick={() => removeSection(index)}
+                              data-testid={`button-remove-section-${index}`}
+                            >
+                              <Trash2 className="h-3 w-3 mr-1" />
+                              Remove Section
+                            </Button>
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
+                  )}
+                </div>
+
+                <div className="flex gap-2 pt-4">
+                  <Button 
+                    type="submit" 
+                    disabled={createMutation.isPending || updateMutation.isPending || sections.length === 0}
+                    data-testid="button-save-form"
+                  >
+                    {editingForm ? "Update" : "Create"} Form
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} data-testid="button-cancel">
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
       </div>
 
-      <Dialog open={isDialogOpen} onOpenChange={(open) => {
-        if (!open) resetForm();
-        setIsDialogOpen(open);
-      }}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {editingForm ? "Edit Form" : "Create Form"}
-            </DialogTitle>
-            <DialogDescription>
-              {editingForm ? "Update form details and fields" : "Create a new form schema"}
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="id">Form ID</Label>
-                <Input
-                  id="id"
-                  {...form.register("id")}
-                  disabled={!!editingForm}
-                  data-testid="input-form-id"
-                />
-                {form.formState.errors.id && (
-                  <p className="text-sm text-red-500">{form.formState.errors.id.message}</p>
-                )}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="name">Form Name</Label>
-                <Input
-                  id="name"
-                  {...form.register("name")}
-                  data-testid="input-form-name"
-                />
-                {form.formState.errors.name && (
-                  <p className="text-sm text-red-500">{form.formState.errors.name.message}</p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <Label>Fields</Label>
-                <Button type="button" variant="outline" size="sm" onClick={addField} data-testid="button-add-field">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Field
-                </Button>
-              </div>
-
-              {fields.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  No fields. Add one to get started.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {fields.map((field, index) => (
-                    <Card key={(field as any).fieldKey}>
-                      <CardContent className="pt-4">
-                        <div className="grid grid-cols-12 gap-3 items-start">
-                          <div className="col-span-3">
-                            <Label>Label</Label>
-                            <Input
-                              {...form.register(`fields.${index}.label`)}
-                              placeholder="Field Label"
-                              data-testid={`input-field-label-${index}`}
-                            />
-                          </div>
-                          <div className="col-span-3">
-                            <Label>Type</Label>
-                            <Select
-                              value={field.type}
-                              onValueChange={(value) => {
-                                updateField(index, { ...field, type: value as any });
-                              }}
-                            >
-                              <SelectTrigger data-testid={`select-field-type-${index}`}>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {fieldTypes.map((type) => (
-                                  <SelectItem key={type} value={type}>
-                                    {type}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div className="col-span-4">
-                            <Label>Options (comma-separated)</Label>
-                            <Input
-                              value={field.options?.join(", ") || ""}
-                              onChange={(e) => {
-                                const opts = e.target.value ? e.target.value.split(",").map(s => s.trim()) : [];
-                                updateField(index, { ...field, options: opts });
-                              }}
-                              placeholder="Option1, Option2"
-                              disabled={field.type !== "select"}
-                              data-testid={`input-field-options-${index}`}
-                            />
-                          </div>
-                          <div className="col-span-1 flex items-center justify-center pt-6">
-                            <div className="flex items-center gap-1">
-                              <Checkbox
-                                checked={field.required}
-                                onCheckedChange={(checked) => {
-                                  updateField(index, { ...field, required: !!checked });
-                                }}
-                                data-testid={`checkbox-field-required-${index}`}
-                              />
-                              <Label className="text-xs">Req</Label>
-                            </div>
-                          </div>
-                          <div className="col-span-1 flex items-center justify-center pt-6">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeField(index)}
-                              data-testid={`button-remove-field-${index}`}
-                            >
-                              <X className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="flex gap-2 justify-end">
-              <Button type="button" variant="outline" onClick={resetForm} data-testid="button-cancel">
-                Cancel
-              </Button>
-              <Button 
-                type="submit" 
-                disabled={createMutation.isPending || updateMutation.isPending}
-                data-testid="button-save-form"
-              >
-                <Save className="h-4 w-4 mr-2" />
-                {editingForm ? "Update" : "Create"}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <Card>
+        <CardHeader>
+          <CardTitle>All Forms</CardTitle>
+          <CardDescription>View and manage form definitions</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <p className="text-center py-8 text-muted-foreground">Loading forms...</p>
+          ) : forms.length === 0 ? (
+            <p className="text-center py-8 text-muted-foreground">No forms found. Create one to get started.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ID</TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Department</TableHead>
+                  <TableHead>Sections</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {forms.map((formDef) => (
+                  <TableRow key={formDef.id} data-testid={`row-form-${formDef.id}`}>
+                    <TableCell className="font-mono text-xs">{formDef.id}</TableCell>
+                    <TableCell className="font-medium">{formDef.name}</TableCell>
+                    <TableCell className="text-sm">{formDef.departmentId}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{formDef.sections.length} sections</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={formDef.enabled ? "default" : "secondary"}>
+                        {formDef.enabled ? "Enabled" : "Disabled"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right space-x-2">
+                      <Button variant="ghost" size="sm" onClick={() => handleEdit(formDef)} data-testid={`button-edit-${formDef.id}`}>
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => {
+                          if (confirm(`Are you sure you want to delete ${formDef.name}?`)) {
+                            deleteMutation.mutate(formDef.id);
+                          }
+                        }}
+                        data-testid={`button-delete-${formDef.id}`}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
