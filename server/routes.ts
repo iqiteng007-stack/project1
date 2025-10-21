@@ -704,6 +704,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Database backup/restore endpoints (for private use only)
+  const DB_SECRET = process.env.DB_BACKUP_SECRET || 'backup123';
+  
+  app.post('/api/db-backup', async (req, res) => {
+    try {
+      const { secret } = req.body;
+      
+      if (secret !== DB_SECRET) {
+        return res.status(403).json({ message: "Invalid secret" });
+      }
+
+      const { exec } = await import('child_process');
+      const { promisify } = await import('util');
+      const execAsync = promisify(exec);
+      
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const filename = `backup-${timestamp}.sql`;
+      const filepath = `/tmp/${filename}`;
+      
+      const dbUrl = process.env.DATABASE_URL;
+      if (!dbUrl) {
+        return res.status(500).json({ message: "Database URL not configured" });
+      }
+
+      await execAsync(`pg_dump "${dbUrl}" > ${filepath}`);
+      
+      res.download(filepath, filename, (err) => {
+        if (err) {
+          console.error("Error downloading backup:", err);
+        }
+        fs.unlinkSync(filepath);
+      });
+    } catch (error) {
+      console.error("Error creating backup:", error);
+      res.status(500).json({ message: "Failed to create backup" });
+    }
+  });
+
+  app.post('/api/db-restore', upload.single('file'), async (req: any, res) => {
+    try {
+      const { secret } = req.body;
+      
+      if (secret !== DB_SECRET) {
+        return res.status(403).json({ message: "Invalid secret" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ message: "No SQL file uploaded" });
+      }
+
+      const { exec } = await import('child_process');
+      const { promisify } = await import('util');
+      const execAsync = promisify(exec);
+      
+      const dbUrl = process.env.DATABASE_URL;
+      if (!dbUrl) {
+        return res.status(500).json({ message: "Database URL not configured" });
+      }
+
+      await execAsync(`psql "${dbUrl}" < ${req.file.path}`);
+      
+      fs.unlinkSync(req.file.path);
+      
+      res.json({ 
+        message: "Database restored successfully",
+        success: true 
+      });
+    } catch (error) {
+      console.error("Error restoring database:", error);
+      res.status(500).json({ message: "Failed to restore database" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
