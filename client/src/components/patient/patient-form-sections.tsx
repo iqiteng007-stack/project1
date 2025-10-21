@@ -207,30 +207,6 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
             
             <FormField
               control={form.control}
-              name="visitDay"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Day</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isViewMode}>
-                    <FormControl>
-                      <SelectTrigger data-testid="select-visit-day">
-                        <SelectValue placeholder="Select day" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Sunday">Sunday</SelectItem>
-                      <SelectItem value="Monday">Monday</SelectItem>
-                      <SelectItem value="Tuesday">Tuesday</SelectItem>
-                      <SelectItem value="Wednesday">Wednesday</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            <FormField
-              control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>

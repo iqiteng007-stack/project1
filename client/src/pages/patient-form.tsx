@@ -28,7 +28,6 @@ const optionalNumber = () => z.preprocess(
 const patientFormSchema = z.object({
   registrationNo: z.string().optional(),
   visitDate: z.string().min(1, "Visit date is required"),
-  visitDay: z.enum(["Sunday", "Monday", "Tuesday", "Wednesday"]).optional(),
   
   // Basic Information
   name: z.string().min(1, "Name is required"),
@@ -154,7 +153,6 @@ export default function PatientForm() {
     resolver: zodResolver(patientFormSchema),
     defaultValues: {
       visitDate: new Date().toISOString().split('T')[0],
-      visitDay: ["Sunday", "Monday", "Tuesday", "Wednesday"][new Date().getDay()] as "Sunday" | "Monday" | "Tuesday" | "Wednesday",
       comorbidities: [],
       medicalReports: [],
       status: "stable"
