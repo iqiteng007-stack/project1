@@ -16,7 +16,7 @@ export function Header() {
     try {
       await apiRequest("POST", "/api/logout");
       await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      setLocation("/login");
+      window.location.href = "/login";
     } catch (error) {
       console.error("Logout error:", error);
       window.location.href = "/login";
