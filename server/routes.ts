@@ -525,6 +525,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  const sqlUpload = multer({
+    storage: multerStorage,
+    limits: { fileSize: 50 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+      if (file.originalname.endsWith('.sql') || file.mimetype === 'application/sql' || file.mimetype === 'text/plain') {
+        return cb(null, true);
+      } else {
+        cb(new Error('Invalid file type. Only SQL files are allowed.'));
+      }
+    }
+  });
+
   // Multer error handling middleware
   app.use((error: any, req: any, res: any, next: any) => {
     if (error instanceof multer.MulterError) {
@@ -719,8 +731,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { promisify } = await import('util');
       const execAsync = promisify(exec);
       
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const filename = `backup-${timestamp}.sql`;
+      const timestamp = Date.now();
+      const filename = `database-backup_${timestamp}.sql`;
       const filepath = `/tmp/${filename}`;
       
       const dbUrl = process.env.DATABASE_URL;
@@ -730,10 +742,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       await execAsync(`pg_dump "${dbUrl}" > ${filepath}`);
       
-      res.download(filepath, filename, (err) => {
-        if (err) {
-          console.error("Error downloading backup:", err);
-        }
+      res.setHeader('Content-Type', 'application/sql');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      
+      const fileStream = fs.createReadStream(filepath);
+      fileStream.pipe(res);
+      
+      fileStream.on('end', () => {
+        fs.unlinkSync(filepath);
+      });
+      
+      fileStream.on('error', (err) => {
+        console.error("Error streaming backup:", err);
         fs.unlinkSync(filepath);
       });
     } catch (error) {
@@ -742,7 +762,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/db-restore', upload.single('file'), async (req: any, res) => {
+  app.post('/api/db-restore', sqlUpload.single('file'), async (req: any, res) => {
     try {
       const { secret } = req.body;
       
