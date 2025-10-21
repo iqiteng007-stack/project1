@@ -404,7 +404,7 @@ export default function PatientDetail() {
           </Card>
 
           {/* Echocardiography */}
-          {(patient.ivsd || patient.leftAtrium || patient.lvidd || patient.lvef || patient.valveStatus || patient.shunts || patient.echoOthers) && (
+          {(patient.ivsd || patient.leftAtrium || patient.lvidd || patient.lvef || patient.tapse || patient.valveStatus || patient.shunts || patient.echoOthers) && (
             <Card>
               <CardHeader>
                 <CardTitle>Echocardiography</CardTitle>
@@ -433,6 +433,12 @@ export default function PatientDetail() {
                     <div>
                       <p className="text-sm text-muted-foreground">LVEF</p>
                       <p className="font-medium">{patient.lvef}%</p>
+                    </div>
+                  )}
+                  {patient.tapse && (
+                    <div>
+                      <p className="text-sm text-muted-foreground">TAPSE</p>
+                      <p className="font-medium">{patient.tapse} mm</p>
                     </div>
                   )}
                 </div>

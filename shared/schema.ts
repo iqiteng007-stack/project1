@@ -156,6 +156,7 @@ export const patients = pgTable("patients", {
   lvef: integer("lvef"),
   aorta: integer("aorta"),
   acs: integer("acs"),
+  tapse: integer("tapse"),
   wallMotion: text("wall_motion"),
   valveStatus: text("valve_status"),
   shunts: text("shunts"),

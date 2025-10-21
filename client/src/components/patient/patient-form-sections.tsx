@@ -1811,7 +1811,7 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                   />
                 </div>
                 
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                   <FormField
                     control={form.control}
                     name="leftAtrium"
@@ -1865,6 +1865,26 @@ export function PatientFormSections({ form, isViewMode = false }: PatientFormSec
                             onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
                             readOnly={isViewMode}
                             data-testid="input-acs"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="tapse"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Input 
+                            placeholder="TAPSE" 
+                            type="number"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                            readOnly={isViewMode}
+                            data-testid="input-tapse"
                           />
                         </FormControl>
                         <FormMessage />
